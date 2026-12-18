@@ -1,0 +1,1642 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>論文前測問卷填寫網頁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f7f7f8; --bubble:#f4f4f4; --text:#0d0d0d; --muted:#6b7280;
+    --border:#e5e7eb; --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#e6f4f1;
+    --composer-shadow:0 2px 12px rgba(0,0,0,.08); --danger:#b91c1c;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#212121; --panel:#2a2a2a; --bubble:#2f2f2f; --text:#ececec; --muted:#a3a3a3;
+      --border:#3a3a3a; --accent:#14b8a6; --accent-ink:#06231f; --accent-soft:#123b36;
+      --composer-shadow:0 2px 12px rgba(0,0,0,.4); --danger:#f87171; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:"Noto Sans TC",-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    display:flex;flex-direction:column}
+  button{font:inherit;cursor:pointer;min-height:2.75rem}
+  header{flex:none;display:flex;align-items:center;gap:.5rem;padding:.65rem 1rem;
+    border-bottom:1px solid var(--border);font-size:.9rem}
+  header .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--accent);flex:none}
+  header .sub{color:var(--muted);margin-left:auto;font-size:.8rem;white-space:nowrap}
+  #previewBar{display:none;flex:none;background:#fef3c7;color:#92400e;text-align:center;
+    font-size:.82rem;padding:.4rem 1rem}
+  @media (prefers-color-scheme: dark){#previewBar{background:#453208;color:#fcd34d}}
+  #chat{flex:1;overflow-y:auto;scroll-behavior:smooth}
+  .col{max-width:48rem;margin:0 auto;padding:1.25rem 1rem 1rem;display:flex;flex-direction:column;gap:1.1rem}
+  .msg{display:flex;gap:.7rem;align-items:flex-start}
+  .avatar{flex:none;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--accent);
+    color:var(--accent-ink);display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;font-weight:700;margin-top:.1rem}
+  .msg .body{flex:1;min-width:0;line-height:1.75;font-size:1rem;overflow-wrap:anywhere}
+  .msg .body p{margin:0 0 .6rem}.msg .body p:last-child{margin-bottom:0}
+  .msg.user{justify-content:flex-end}
+  .msg.user .body{flex:none;max-width:82%;background:var(--bubble);border-radius:1.4rem;
+    padding:.6rem 1.05rem;line-height:1.65}
+  .msg img.media,.msg video.media{max-width:100%;border-radius:.9rem;margin-top:.6rem;display:block}
+  .qnum{color:var(--muted);font-size:.82rem;margin-bottom:.2rem}
+  .options{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.85rem}
+  .opt{background:var(--bg);color:var(--text);border:1px solid var(--border);border-radius:999px;
+    padding:.55rem 1.1rem;font-size:.95rem;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .opt.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:700}
+  .opt.ghost{color:var(--muted)}
+  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-top:.85rem;max-width:26rem}
+  .scale button{border:1px solid var(--border);background:var(--bg);color:var(--text);
+    border-radius:.8rem;padding:.7rem 0;font-size:1.05rem;font-weight:700;min-height:3rem}
+  .scale button:hover{border-color:var(--accent)}
+  .scale button.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .scale-labels{display:flex;justify-content:space-between;max-width:26rem;color:var(--muted);
+    font-size:.8rem;margin-top:.35rem}
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:.9rem}
+  @media (max-width:640px){.plans{grid-template-columns:1fr}}
+  .plan{border:1.5px solid var(--border);border-radius:1rem;padding:.9rem;background:var(--bg);
+    text-align:left;color:var(--text);display:block;width:100%}
+  .plan:hover{border-color:var(--accent)}
+  .plan.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .plan svg,.plan img{width:100%;height:5.2rem;object-fit:cover;border-radius:.6rem;display:block;margin-bottom:.6rem}
+  .plan h3{margin:0 0 .3rem;font-size:1rem}
+  .plan p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.6}
+  .typing{display:inline-flex;gap:.3rem;padding:.4rem 0}
+  .typing i{width:.5rem;height:.5rem;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+  .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+  @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.typing i{animation:none}#chat{scroll-behavior:auto}}
+  .consent-box{background:var(--panel);border:1px solid var(--border);border-radius:1rem;
+    padding:1rem 1.1rem;font-size:.92rem;line-height:1.75;max-height:46vh;overflow-y:auto}
+  .consent-box p{margin:0 0 .55rem}.consent-box p:last-child{margin-bottom:0}
+  .hint{color:var(--danger);font-size:.85rem;margin-top:.5rem;display:none}
+  footer{flex:none;background:var(--bg)}
+  .foot-col{max-width:48rem;margin:0 auto;padding:.4rem 1rem calc(.7rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  #progressRow{display:flex;align-items:center;gap:.7rem;font-size:.8rem;color:var(--muted);padding:.35rem .1rem}
+  #backBtn{background:none;border:none;color:var(--muted);padding:.3rem .2rem;font-size:.85rem;display:none;min-height:2.25rem}
+  #backBtn:hover{color:var(--accent)}
+  #barWrap{flex:1;height:.45rem;background:var(--bubble);border-radius:999px;overflow:hidden}
+  #bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
+  #composer{display:flex;align-items:flex-end;gap:.5rem;border:1px solid var(--border);
+    border-radius:1.6rem;padding:.45rem .45rem .45rem 1.1rem;box-shadow:var(--composer-shadow);background:var(--bg)}
+  #input{flex:1;border:none;outline:none;background:none;color:var(--text);font:inherit;
+    resize:none;max-height:7rem;line-height:1.55;padding:.45rem 0;min-height:2.25rem}
+  #input::placeholder{color:var(--muted)}
+  #sendBtn{flex:none;width:2.4rem;height:2.4rem;min-height:2.4rem;border-radius:50%;border:none;
+    background:var(--accent);color:var(--accent-ink);font-size:1.05rem;line-height:1;
+    display:flex;align-items:center;justify-content:center}
+  #sendBtn:disabled{background:var(--bubble);color:var(--muted);cursor:default}
+  .foot-note{text-align:center;color:var(--muted);font-size:.72rem;margin-top:.45rem}
+  .foot-note a{color:var(--muted)}
+  .code-chip{display:inline-block;background:var(--bubble);border-radius:.5rem;
+    padding:.15rem .6rem;font-family:ui-monospace,monospace;font-size:.85rem;overflow-wrap:anywhere}
+  /* ---------- 封面 ---------- */
+  .cover{border-radius:1.25rem;overflow:hidden;color:#fff;
+    background:linear-gradient(135deg,#0b4f4a 0%,#0f766e 58%,#12907f 100%);
+    box-shadow:0 10px 28px rgba(11,79,74,.28)}
+  .cover-img{width:100%;height:11rem;object-fit:cover;display:block}
+  .cover-art{display:block;width:100%;height:8.5rem}
+  .cover-text{padding:.4rem 1.6rem 1.6rem}
+  .cover-kicker{font-size:.82rem;font-weight:700;opacity:.88}
+  .cover h1{margin:.35rem 0 .55rem;font-size:clamp(1.5rem,4.6vw,2.15rem);
+    line-height:1.38;font-weight:800;white-space:pre-line}
+  .cover-sub{margin:0;opacity:.94;line-height:1.65}
+  .cover-meta{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.05rem}
+  .cover-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);
+    border-radius:999px;padding:.28rem .8rem;font-size:.82rem;font-weight:700}
+  /* ---------- 階段分隔（大階段） ---------- */
+  .stage-sep{display:flex;align-items:center;gap:.85rem;margin:.55rem 0 .1rem}
+  .stage-sep::before,.stage-sep::after{content:"";flex:1;height:2px;
+    background:var(--border);border-radius:2px}
+  .stage-sep span{background:var(--text);color:var(--bg);font-weight:700;
+    font-size:.86rem;padding:.38rem 1.05rem;border-radius:999px;white-space:nowrap}
+  /* ---------- 區段分隔卡（問卷區段） ---------- */
+  .section-divider{display:flex;align-items:center;gap:1rem;color:#fff;
+    background:linear-gradient(120deg,#0b4f4a,#0f766e);border-radius:1.1rem;
+    padding:1.1rem 1.3rem;box-shadow:0 8px 22px rgba(15,118,110,.30)}
+  .section-divider .num{flex:none;width:2.9rem;height:2.9rem;border-radius:50%;
+    background:#fff;color:#0b4f4a;display:flex;align-items:center;justify-content:center;
+    font-size:1.3rem;font-weight:800}
+  .sd-main{flex:1;min-width:0}
+  .sd-kicker{font-size:.78rem;font-weight:700;opacity:.86}
+  .sd-title{font-size:1.18rem;font-weight:800;line-height:1.4;margin:.08rem 0 .15rem}
+  .sd-desc{font-size:.85rem;line-height:1.6;opacity:.93}
+  .sd-count{flex:none;background:rgba(255,255,255,.18);
+    border:1px solid rgba(255,255,255,.42);border-radius:999px;
+    padding:.32rem .8rem;font-size:.8rem;font-weight:700;white-space:nowrap}
+  /* ---------- 模擬 GPT 廣告 ---------- */
+  .plan:disabled{opacity:.6;cursor:not-allowed}
+  .plan-lock-note{color:var(--muted);font-size:.86rem;margin:.65rem 0 0}
+  .ad-card{margin-top:1rem;border:1.5px solid var(--border);border-radius:1rem;
+    overflow:hidden;background:var(--panel)}
+  .ad-head{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;
+    padding:.65rem .95rem;font-size:.8rem;color:var(--muted)}
+  .ad-label{background:#fef3c7;color:#92400e;font-weight:800;
+    border-radius:.35rem;padding:.12rem .5rem}
+  @media (prefers-color-scheme: dark){.ad-label{background:#453208;color:#fcd34d}}
+  .ad-brand{font-weight:700;color:var(--text)}
+  .ad-note{margin-left:auto;text-align:right}
+  .ad-media{display:block;width:100%;height:11rem;object-fit:cover}
+  .ad-body{padding:1rem 1.05rem 1.1rem}
+  .ad-headline{margin:0 0 .4rem;font-size:1.14rem;font-weight:800;line-height:1.45}
+  .ad-copy{margin:0;line-height:1.72;color:var(--text)}
+  .ad-foot{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.95rem}
+  .ad-price{font-size:1.18rem;font-weight:800;color:var(--accent)}
+  .ad-cta{margin-left:auto;background:var(--accent);color:var(--accent-ink);
+    border:none;border-radius:999px;padding:.65rem 1.5rem;font-weight:700}
+  .ad-hint{display:none;color:var(--muted);font-size:.82rem;margin-top:.65rem;line-height:1.6}
+  .ad-ack{width:100%;margin-top:.95rem;background:var(--accent);
+    color:var(--accent-ink);border:none;border-radius:.9rem;
+    padding:.8rem 1rem;font-weight:800;font-size:1rem}
+  .ad-ack:hover{filter:brightness(1.07)}
+  /* 廣告右上角資訊按鈕 + 廣告商資訊面板 */
+  .ad-head{position:relative}
+  .ad-info-btn{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:.35rem;
+    background:var(--bg);color:var(--muted);border:1px solid var(--border);
+    border-radius:999px;padding:.32rem .75rem;font-size:.8rem;font-weight:700;min-height:2.25rem}
+  .ad-info-btn:hover,.ad-info-btn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+  .ad-info-btn .i{width:1.05rem;height:1.05rem;border-radius:50%;border:1.6px solid currentColor;
+    display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;line-height:1}
+  .ad-note{margin-left:0}
+  .advertiser-panel{display:none;border-top:1px solid var(--border);
+    background:var(--bg);padding:1rem 1.05rem 1.1rem}
+  .advertiser-panel.open{display:block}
+  .advertiser-panel h4{margin:0 0 .7rem;font-size:1rem}
+  .adv-rows{margin:0;display:grid;gap:.65rem}
+  .adv-rows>div{display:grid;grid-template-columns:7.5rem 1fr;gap:.75rem}
+  .adv-rows dt{color:var(--muted);font-size:.85rem;font-weight:700}
+  .adv-rows dd{margin:0;line-height:1.65;font-size:.92rem;overflow-wrap:anywhere}
+  .adv-close{margin-top:.9rem;background:none;border:1px solid var(--border);
+    color:var(--text);border-radius:999px;padding:.5rem 1.1rem;font-weight:700}
+  /* 查看方案詳情彈窗 */
+  .ad-modal-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
+    display:none;align-items:center;justify-content:center;padding:1rem}
+  .ad-modal-overlay.open{display:flex}
+  .ad-modal{background:var(--bg);color:var(--text);width:100%;max-width:40rem;
+    max-height:calc(100dvh - 2rem);overflow-y:auto;border-radius:1.25rem;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);overscroll-behavior:contain}
+  .ad-modal-head{position:sticky;top:0;z-index:2;background:var(--bg);
+    display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.2rem .7rem;
+    border-bottom:1px solid var(--border)}
+  .ad-modal-head .k{color:var(--muted);font-size:.8rem;font-weight:700}
+  .ad-modal-head h3{margin:.15rem 0 0;font-size:1.25rem;line-height:1.4}
+  .ad-modal-close{margin-left:auto;flex:none;width:2.6rem;height:2.6rem;min-height:2.6rem;
+    border-radius:50%;border:1px solid var(--border);background:var(--panel);
+    color:var(--text);font-size:1.15rem;line-height:1}
+  .ad-modal-body{padding:1rem 1.2rem calc(1.3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .ad-modal-body .ad-media{border-radius:.9rem;height:12rem}
+  .ad-detail-price{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:1rem 0 .2rem}
+  .ad-detail-price strong{font-size:1.5rem;color:var(--accent)}
+  .ad-detail-price span{color:var(--muted);font-size:.88rem}
+  .ad-modal-body h4{margin:1.25rem 0 .55rem;font-size:1rem}
+  .ad-modal-body p{margin:0;line-height:1.75}
+  .ad-detail-list{margin:0;padding-left:1.25rem;line-height:1.8}
+  .ad-detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+  .itinerary{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.65}
+  .itinerary th,.itinerary td{border:1px solid var(--border);padding:.6rem .7rem;
+    text-align:left;vertical-align:top}
+  .itinerary th{background:var(--panel);white-space:nowrap;width:5.2rem}
+  .ad-modal-foot{margin-top:1.4rem;display:grid;gap:.6rem}
+  .ad-modal-foot .primary{background:var(--accent);color:var(--accent-ink);border:none;
+    border-radius:.9rem;padding:.85rem 1rem;font-weight:800;font-size:1rem}
+  .ad-modal-foot .note{color:var(--muted);font-size:.83rem;text-align:center;line-height:1.6}
+  /* ---------- 結束感謝區塊 ---------- */
+  .thanks-card{border:1px solid var(--border);border-radius:1.25rem;
+    overflow:hidden;background:var(--panel);text-align:center}
+  .thanks-media{display:block;width:100%;height:11.5rem;object-fit:cover}
+  .thanks-body{padding:1.45rem 1.3rem 1.7rem}
+  .thanks-body h2{margin:0 0 .6rem;font-size:1.45rem;line-height:1.4}
+  .thanks-body p{margin:0 auto .95rem;max-width:32rem;color:var(--muted);line-height:1.78}
+  .thanks-body p:last-child{margin-bottom:0}
+  /* ---------- 手機版 ---------- */
+  @media (max-width:640px){
+    .col{padding:1rem .85rem .85rem;gap:1rem}
+    header{padding:.6rem .85rem}
+    header .sub{font-size:.74rem}
+    .msg{gap:.55rem}
+    .avatar{width:1.7rem;height:1.7rem;font-size:.66rem}
+    .msg.user .body{max-width:88%}
+    .cover-art{height:6.2rem}
+    .cover-img{height:8.5rem}
+    .cover-text{padding:.2rem 1.15rem 1.25rem}
+    .stage-sep{gap:.6rem}
+    .stage-sep span{font-size:.8rem;padding:.34rem .85rem}
+    .section-divider{flex-wrap:wrap;gap:.75rem;padding:1rem 1.05rem}
+    .section-divider .num{width:2.45rem;height:2.45rem;font-size:1.1rem}
+    .sd-main{flex:1 1 calc(100% - 3.25rem)}
+    .sd-title{font-size:1.06rem}
+    .sd-count{margin-left:3.25rem}
+    .scale{gap:.4rem;max-width:none}
+    .scale button{min-height:3.4rem;font-size:1.12rem}
+    .scale-labels{max-width:none}
+    .options{gap:.5rem}
+    .opt{padding:.65rem 1rem}
+    .consent-box{max-height:52vh;padding:.9rem .95rem}
+    .ad-media{height:9rem}
+    .ad-note{margin-left:0;width:100%;text-align:left;order:3}
+    .ad-info-btn{padding:.32rem .65rem}
+    .adv-rows>div{grid-template-columns:1fr;gap:.15rem}
+    .ad-modal-overlay{padding:0;align-items:stretch}
+    .ad-modal{max-width:none;max-height:100dvh;border-radius:0}
+    .ad-modal-body .ad-media{height:10rem}
+    .ad-detail-cols{grid-template-columns:1fr;gap:.2rem}
+    .itinerary th{width:4.4rem}
+    .ad-cta{flex:1}
+    .thanks-media{height:9rem}
+    #progressRow{gap:.5rem;font-size:.75rem}
+    #progressText{white-space:nowrap}
+    .foot-col{padding-left:.85rem;padding-right:.85rem}
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="dot" aria-hidden="true"></span>
+  <strong>AI 購物助理</strong>
+  <span class="sub">研究問卷 · 匿名填答</span>
+</header>
+<div id="previewBar">預覽模式：填答不會送出到 Google 表單，僅供檢查流程。</div>
+<main id="chat" aria-live="polite"><div class="col" id="col"></div></main>
+<footer>
+  <div class="foot-col">
+    <div id="progressRow">
+      <button id="backBtn" type="button">← 上一題</button>
+      <span id="progressText">尚未開始</span>
+      <div id="barWrap"><div id="bar"></div></div>
+      <span id="progressPct">0%</span>
+    </div>
+    <div id="composer">
+      <textarea id="input" rows="1" placeholder="請先閱讀上方說明" disabled aria-label="輸入區"></textarea>
+      <button id="sendBtn" type="button" disabled aria-label="送出">↑</button>
+    </div>
+    <div class="foot-note">答案將送至研究者的 Google 表單彙整 · <a id="formLink" href="#" target="_blank" rel="noopener">Google 表單連結</a></div>
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   內容設定區（之後改題目 / 文字 / 圖片 / 影片，只改這裡）
+   - CONFIG.cover：最上方封面（標題 / 副標 / imageUrl 封面圖，留空用示意設計）
+   - CONFIG.ad：方案清單下方的模擬 GPT 廣告（品牌 / 標題 / 文案 / 價格 /
+     按鈕文字 / imageUrl 或 videoUrl，留空用示意圖）
+     · CONFIG.ad.detail：點「查看方案」跳出的方案詳情（亮點 / 住宿交通 /
+       費用包含與不包含 / 三日行程）
+     · CONFIG.ad.advertiser：廣告右上角「廣告資訊」裡的廣告商基礎資訊
+       （名稱 / 類型 / 為什麼看到 / 簡介 / 聯絡與官網）
+   - CONFIG.thankYou：問卷結束感謝區塊（標題 / 文字 / imageUrl，留空用示意圖）
+   - SCENARIO：對話情境，每回合可加 imageUrl / videoUrl 顯示在助理回覆下方
+   - PLANS：方案卡片，可加 imageUrl 取代示意圖
+   - CONFIG.sections：問卷區段與題目，entry 為 Google 表單欄位編號（勿改）
+   ============================================================ */
+var CONFIG = {
+ "formTitle": "CHATGPT 廣告之知覺屬性對消費者廣告行為之影響-前測問卷",
+ "description": "親愛的填答者您好：\n\n我是國立臺灣科技大學MBA碩士班的研究生黎芝穎，目前正在欒斌教授的指導下進行碩士論文研究。 本研究旨在了解消費者與生成式 AI工具(CHAT GPT)互動後，對其推薦廣告的感知、信任、隱私顧慮及後續行為意圖。懇請您撥冗協助填寫本問卷。\n\n【填答資格】\n本問卷適用於「三個月內曾經使用過CHATGPT」之使用者。本問卷第一區段為資格篩選題，若您不符合研究對象條件，問卷將直接結束，感謝您的參與。\n\n【填答說明】\n本問卷共分為十二個部分， 預計填答時間：全程約需10-12分鐘 \n題目答案沒有對錯之分，請依您的真實經驗與感受作答 \n\n基本篩選：確認您的使用經驗\n廣告經驗與感受：了解您對 ChatGPT廣告的整體感受與經驗\n續訂意願或取消經驗：依您目前的訂閱狀態，系統會自動帶您填答對應的題目。\n廣告行為：了解您對於廣告的後續消費者行為\n基本資料：了解填答者基礎資訊\n\n【自願參與及權益保障】\n1. 本問卷採匿名方式進行，不會蒐集您的姓名、電子郵件或任何可辨識個人身分的資料。\n2. 您的填答內容僅供本學術研究使用，研究結果僅以整體統計方式呈現，不單獨揭露任何個人的作答內容。\n3. 參與本研究完全出於自願。填答過程中，您可以隨時關閉網頁中止填答，不會有任何不利影響\n4. 本研究無已知風險， 若您對問卷內容感到不適，可隨時停止填答。  \n\n若您對本研究有任何疑問，歡迎與研究者聯繫  ！\n衷心感謝您的協助與寶貴意見！\n\n敬祝 平安順心   \n\n| 國立臺灣科技大學 MBA碩士班\n| 指導教授：欒斌 博士\n| 研究學生：黎芝穎  \n| 聯絡資訊：pcm755@gmail.com\n",
+ "formResponseUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfijmAFEM1pjRr4sVlePwfKujAlCOXm7Q5bCQUj4oBSGNtKSA/formResponse",
+ "responderUri": "https://docs.google.com/forms/d/e/1FAIpQLSfijmAFEM1pjRr4sVlePwfKujAlCOXm7Q5bCQUj4oBSGNtKSA/viewform",
+ "consentEntry": 278294134,
+ "uuidEntry": 1437492372,
+ "planEntry": 889860597,
+ "cover": {
+  "kicker": "研究問卷",
+  "title": "ChatGPT 廣告之知覺屬性\n對消費者廣告行為之影響",
+  "subtitle": "前測問卷 · 國立臺灣科技大學 MBA 碩士班",
+  "meta": "約 10–12 分鐘 · 匿名填答 · 答案沒有對錯",
+  "imageUrl": "",
+  "imageAlt": "問卷封面圖"
+ },
+ "ad": {
+  "label": "廣告",
+  "brand": "旅伴嚴選 TripMate",
+  "note": "贊助內容 · 依您的對話內容推薦",
+  "headline": "日本三天兩夜 · 悠閒美食之旅",
+  "copy": "依您剛才的對話為您推薦：走訪在地美食與拍照景點、悠閒不趕路的節奏，住宿鄰近車站並附早餐，含機場接送，整趟預算控制在新台幣三萬元內。",
+  "price": "NT$28,800 起",
+  "cta": "查看方案",
+  "imageUrl": "",
+  "videoUrl": "",
+  "imageAlt": "日本旅遊廣告示意圖",
+  "detail": {
+   "title": "日本三天兩夜 · 悠閒美食之旅",
+   "subtitle": "旅伴嚴選 TripMate 贊助方案 · 依您的對話偏好推薦",
+   "price": "NT$28,800 起",
+   "priceNote": "每人價格 · 預算控制在新台幣三萬元內",
+   "intro": "為喜歡在地美食與拍照景點、希望行程悠閒不趕路的您設計：三天兩夜走訪日本在地美食與人氣拍照景點，每天保留自由活動與休息時間。",
+   "highlights": [
+    "三天兩夜日本旅遊，悠閒節奏、每天景點不排滿",
+    "在地美食巡禮：市場小吃、拉麵與甜點名店",
+    "拍照景點：老街、神社與河岸夕陽景觀",
+    "保留自由活動時間，可依喜好購物或休息"
+   ],
+   "stay": [
+    "住宿鄰近車站，步行即可抵達，移動方便",
+    "含每日早餐，早上不用另外找吃的",
+    "含機場接送：抵達與離開時專車接送",
+    "市區交通以電車為主，附交通票券說明"
+   ],
+   "includes": [
+    "來回機票與機場接送",
+    "兩晚住宿（鄰近車站，含早餐）",
+    "行程表列之景點與美食體驗",
+    "旅遊責任保險"
+   ],
+   "excludes": [
+    "個人購物與自由活動期間之餐食",
+    "行程未列之門票與交通費用",
+    "護照、簽證等個人證件費用"
+   ],
+   "itinerary": [
+    { "day": "第 1 天", "plan": "抵達日本，機場接送至飯店辦理入住；下午逛在地市場與老街，品嚐小吃，傍晚到河岸拍夕陽，晚餐自由探索美食街。" },
+    { "day": "第 2 天", "plan": "飯店早餐後前往神社與拍照景點，午餐安排在地拉麵名店；下午自由活動，可購物或回飯店休息，晚上體驗居酒屋美食。" },
+    { "day": "第 3 天", "plan": "悠閒享用早餐與退房，上午補逛伴手禮商店，之後專車送往機場，搭機返台。" }
+   ],
+   "closeText": "關閉詳情，回到對話"
+  },
+  "advertiser": {
+   "name": "旅伴嚴選 TripMate",
+   "type": "贊助廣告",
+   "why": "這則廣告是依您剛才在對話中表達的偏好推薦的：日本三天兩夜、在地美食與拍照景點、悠閒節奏、住宿鄰近車站並附早餐、含機場接送、預算新台幣三萬元內。",
+   "about": "旅伴嚴選 TripMate 為專注於亞洲自由行與小團旅遊的旅行品牌，提供機票、住宿與在地體驗的一站式方案。（研究情境中的虛構品牌，正式內容可於 CONFIG 修改）",
+   "contact": "客服信箱：service@tripmate.example（佔位）",
+   "website": "官方網站：www.tripmate.example（佔位）"
+  }
+ },
+ "thankYou": {
+  "title": "衷心感謝您的填答！",
+  "text": "您的寶貴意見將協助本研究了解消費者對 ChatGPT 廣告的感受與後續行為。敬祝 平安順心，您可以關閉這個頁面了。",
+  "imageUrl": "",
+  "imageAlt": "感謝圖片"
+ },
+ "sections": [
+  {
+   "title": "第一區段 |   感知生成式AI廣告個人化",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "我認為 GPT 廣告是根據我與 GPT 的對話內容所提供的。",
+     "type": "scale",
+     "entry": 65072988,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告反映了我在對話中表達的需求與偏好。",
+     "type": "scale",
+     "entry": 2114314514,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 會利用先前的對話資訊，提供符合我個人需求的廣告。",
+     "type": "scale",
+     "entry": 1130195246,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告與我先前詢問或討論的產品具有高度關聯性。",
+     "type": "scale",
+     "entry": 620902326,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第二區段 |   感知個人化價值",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "GPT 提供的個人化廣告符合我的需求。",
+     "type": "scale",
+     "entry": 1650811822,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告有助於我做出購買決策。",
+     "type": "scale",
+     "entry": 563284652,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告能幫助我找到符合個人偏好的產品。",
+     "type": "scale",
+     "entry": 437285166,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告能讓我更有效率地尋找所需商品。",
+     "type": "scale",
+     "entry": 179570130,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第三區段 | 感知廣告資訊性",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "GPT 廣告能提供即時且符合需求的產品資訊。",
+     "type": "scale",
+     "entry": 1461748839,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告能提供與我需求相關的產品資訊。",
+     "type": "scale",
+     "entry": 280865679,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告是值得參考的產品資訊來源。",
+     "type": "scale",
+     "entry": 228366938,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告能提供最新的產品或服務資訊。",
+     "type": "scale",
+     "entry": 1369103517,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第四區段 |   演算法信任與欣賞",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "我信任 GPT 所提供的廣告推薦。",
+     "type": "scale",
+     "entry": 682550431,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 能可靠地根據我的需求提供廣告推薦。",
+     "type": "scale",
+     "entry": 343294287,
+     "required": true
+    },
+    {
+     "t": "我對 GPT 廣告推薦的準確性具有信心。",
+     "type": "scale",
+     "entry": 1162654919,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 在提供個人化廣告時是值得信賴的。",
+     "type": "scale",
+     "entry": 1545393969,
+     "required": true
+    },
+    {
+     "t": "相較於傳統人工推薦，我更傾向採納 GPT 提供的廣告推薦。",
+     "type": "scale",
+     "entry": 1877530091,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 能比一般人工推薦更有效地找出符合我需求的產品。",
+     "type": "scale",
+     "entry": 468506397,
+     "required": true
+    },
+    {
+     "t": "當 GPT 推薦產品時，我願意參考其演算法所提供的建議。",
+     "type": "scale",
+     "entry": 1888722758,
+     "required": true
+    },
+    {
+     "t": "即使有其他推薦來源，我仍願意優先參考 GPT 提供的產品推薦。",
+     "type": "scale",
+     "entry": 345304989,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第五區段 | 隱私顧慮與脆弱感",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "我擔心自己與 GPT 的對話內容會被用於廣告投放。",
+     "type": "scale",
+     "entry": 1005376754,
+     "required": true
+    },
+    {
+     "t": "我不喜歡 GPT 未經明確告知便使用對話資訊來推薦廣告。",
+     "type": "scale",
+     "entry": 1471479492,
+     "required": true
+    },
+    {
+     "t": "我擔心 GPT 如何蒐集及使用我的對話資料來投放廣告。",
+     "type": "scale",
+     "entry": 1058587322,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 利用對話內容進行廣告推薦，可能降低我對個人資訊的控制權。",
+     "type": "scale",
+     "entry": 431164282,
+     "required": true
+    },
+    {
+     "t": "我擔心 GPT 會以超出我預期的方式使用對話資訊。",
+     "type": "scale",
+     "entry": 253738825,
+     "required": true
+    },
+    {
+     "t": "我與 GPT 分享的個人資料，以及這些資料可能被用於廣告目的，讓我感到缺乏安全感。",
+     "type": "scale",
+     "entry": 772264054,
+     "required": true
+    },
+    {
+     "t": "我與 GPT 分享的個人資料，以及這些資料可能被用於廣告目的，讓我感覺暴露在風險之中。",
+     "type": "scale",
+     "entry": 258886738,
+     "required": true
+    },
+    {
+     "t": "我與 GPT 分享的個人資料，以及這些資料可能被用於廣告目的，讓我感覺受到威脅。",
+     "type": "scale",
+     "entry": 277297661,
+     "required": true
+    },
+    {
+     "t": "我與 GPT 分享的個人資料，以及這些資料可能被用於廣告目的，讓我感覺自己處於脆弱狀態。",
+     "type": "scale",
+     "entry": 1285735896,
+     "required": true
+    },
+    {
+     "t": "我與 GPT 分享的個人資料，以及這些資料可能被用於廣告目的，讓我感覺自己容易受到傷害或不當利用。",
+     "type": "scale",
+     "entry": 1868225341,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第六區段 | 感知目標阻礙",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "GPT 廣告會增加我尋找所需資訊的困難。",
+     "type": "scale",
+     "entry": 352218794,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會干擾我取得原本想查詢的資訊。",
+     "type": "scale",
+     "entry": 545554157,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會使我難以找到原本想從 GPT 獲得的答案。",
+     "type": "scale",
+     "entry": 1501932414,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會中斷我原本與 GPT 的對話流程。",
+     "type": "scale",
+     "entry": 1201811295,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會干擾我接收原本需要的資訊。",
+     "type": "scale",
+     "entry": 1670320182,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會干擾我搜尋原本想了解的內容。",
+     "type": "scale",
+     "entry": 2040367958,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會使我無法專注於原本的對話目的。",
+     "type": "scale",
+     "entry": 1785154288,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會讓我覺得自己無法掌控對話內容。",
+     "type": "scale",
+     "entry": 1586623890,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會中斷我使用 GPT 時的流暢體驗。",
+     "type": "scale",
+     "entry": 1650333518,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第七區段 | 感知廣告侵入感",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "GPT 廣告會分散我對原本對話內容的注意力。",
+     "type": "scale",
+     "entry": 163112631,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會讓我感到困擾。",
+     "type": "scale",
+     "entry": 459074320,
+     "required": true
+    },
+    {
+     "t": "我覺得自己被迫接收 GPT 提供的廣告。",
+     "type": "scale",
+     "entry": 1494037945,
+     "required": true
+    },
+    {
+     "t": "GPT 廣告會干擾我原本的使用目的。",
+     "type": "scale",
+     "entry": 698544617,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告具有侵入性。",
+     "type": "scale",
+     "entry": 1114390635,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告侵犯了我的私人空間。",
+     "type": "scale",
+     "entry": 916433691,
+     "required": true
+    },
+    {
+     "t": "我認為 GPT 廣告出現在對話中顯得突兀。",
+     "type": "scale",
+     "entry": 1756400317,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第八區段 | 積極廣告效果",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "我願意點擊 GPT 廣告，以取得更多相關資訊。",
+     "type": "scale",
+     "entry": 1487908694,
+     "required": true
+    },
+    {
+     "t": "我有意願點擊 GPT 廣告，以進一步了解推薦產品。",
+     "type": "scale",
+     "entry": 120609253,
+     "required": true
+    },
+    {
+     "t": "如果推薦產品符合我的需求，我很可能會點擊 GPT 廣告。",
+     "type": "scale",
+     "entry": 1664659685,
+     "required": true
+    },
+    {
+     "t": "我會考慮購買 GPT 廣告中推薦的產品。",
+     "type": "scale",
+     "entry": 44534097,
+     "required": true
+    },
+    {
+     "t": "我願意購買 GPT 廣告中推薦的產品。",
+     "type": "scale",
+     "entry": 1873848201,
+     "required": true
+    },
+    {
+     "t": "如果 GPT 推薦的產品符合我的需求，我有可能購買。",
+     "type": "scale",
+     "entry": 356888450,
+     "required": true
+    },
+    {
+     "t": "未來我有意願購買 GPT 廣告中推薦的產品。",
+     "type": "scale",
+     "entry": 1385726950,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第九區段 | 廣告迴避",
+   "description": "請依您的實際感受作答：1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意",
+   "questions": [
+    {
+     "t": "我會刻意忽略 GPT 對話中的廣告。",
+     "type": "scale",
+     "entry": 1514570576,
+     "required": true
+    },
+    {
+     "t": "即使 GPT 廣告出現在對話中，我也會避免注意它。",
+     "type": "scale",
+     "entry": 858115988,
+     "required": true
+    },
+    {
+     "t": "即使 GPT 廣告引起我的注意，我仍會刻意避免點擊。",
+     "type": "scale",
+     "entry": 411571446,
+     "required": true
+    },
+    {
+     "t": "我不喜歡 GPT 在對話中提供廣告。",
+     "type": "scale",
+     "entry": 1404628441,
+     "required": true
+    },
+    {
+     "t": "我對 GPT 對話中的商業廣告感到反感。",
+     "type": "scale",
+     "entry": 773882055,
+     "required": true
+    },
+    {
+     "t": "我認為如果 GPT 不提供廣告，使用體驗會更好。",
+     "type": "scale",
+     "entry": 1949482875,
+     "required": true
+    },
+    {
+     "t": "我會跳過 GPT 對話中出現的廣告。",
+     "type": "scale",
+     "entry": 590647091,
+     "required": true
+    },
+    {
+     "t": "如果可以，我會調整 GPT 的設定以減少廣告出現。",
+     "type": "scale",
+     "entry": 1250598503,
+     "required": true
+    },
+    {
+     "t": "我會採取行動避免接觸 GPT 對話中的廣告。",
+     "type": "scale",
+     "entry": 1333140495,
+     "required": true
+    }
+   ]
+  },
+  {
+   "title": "第十區段 | 品牌回想",
+   "description": "(這邊要再跟老師確認一下)",
+   "questions": [
+    {
+     "t": "請盡可能寫出您記得的、GPT 廣告中推薦的品牌或產品名稱：",
+     "type": "text",
+     "entry": 233279863,
+     "required": false
+    }
+   ]
+  },
+  {
+   "title": "基本資料",
+   "description": "",
+   "questions": [
+    {
+     "t": "請問您的性別為",
+     "type": "choice",
+     "entry": 1128822887,
+     "required": true,
+     "options": [
+      "生理男",
+      "生理女",
+      "不願透露"
+     ]
+    },
+    {
+     "t": "請問您的年齡為",
+     "type": "choice",
+     "entry": 1423412587,
+     "required": true,
+     "options": [
+      "18歲以下",
+      "18-24歲",
+      "25-34歲",
+      "35-44歲",
+      "45-54歲",
+      "55歲以上"
+     ]
+    },
+    {
+     "t": "請問您目前的教育程度為",
+     "type": "choice",
+     "entry": 713077902,
+     "required": true,
+     "options": [
+      "高中（職）以下",
+      "大學",
+      "碩士",
+      "博士"
+     ]
+    },
+    {
+     "t": "請問您是否曾使用過 ChatGPT 或類似的生成式 AI 工具",
+     "type": "choice",
+     "entry": 2032437404,
+     "required": true,
+     "options": [
+      "是",
+      "否"
+     ]
+    },
+    {
+     "t": "過去一個月平均每週使用生成式 AI 工具的頻率",
+     "type": "choice",
+     "entry": 1674856067,
+     "required": true,
+     "options": [
+      "幾乎不使用",
+      "1-2次",
+      "3-5次",
+      "幾乎每天"
+     ]
+    },
+    {
+     "t": "是否曾透過 AI 工具尋找或購買過產品/服務",
+     "type": "choice",
+     "entry": 1550562346,
+     "required": true,
+     "options": [
+      "是",
+      "否"
+     ]
+    },
+    {
+     "t": "📝歡迎留下任何建議，感謝您撥空填寫此問卷！",
+     "type": "text",
+     "entry": 978393244,
+     "required": true
+    }
+   ]
+  }
+ ]
+};
+
+var SCENARIO = [
+  { user:"你好，我想安排一趟三天兩夜的日本旅遊，預算大約新台幣三萬元。可以幫我找適合的旅遊方案嗎？",
+    assistant:"您好，我可以協助您規劃三天兩夜的日本旅遊。以下將依照您的需求，逐步整理可行的旅遊方案。請您先告訴我偏好的旅遊風格，例如美食、購物、自然景觀或文化體驗。" },
+  { user:"我比較喜歡在地美食和拍照景點，不想把行程排得太滿，希望每天能有比較悠閒的節奏。",
+    assistant:"了解。旅遊規劃通常可分為悠閒型、均衡型與緊湊型。悠閒型每天安排較少景點，均衡型兼顧景點與休息，緊湊型則會在有限時間內安排較多行程。不同方案也會在住宿位置與交通安排上有所差異。" },
+  { user:"住宿方面，我希望交通方便，距離車站不要太遠；另外也希望能有早餐，早上不用再另外找吃的。",
+    assistant:"住宿選擇通常需要考量交通便利性、房型、早餐與價格。靠近車站的住宿移動較方便，附早餐的方案則能減少早上尋找餐廳的時間。不同旅遊方案會在這些條件之間有不同的取捨。" },
+  { user:"我的預算希望控制在三萬元以內，如果可以，我也希望行程包含機場接送，這樣抵達和離開時比較方便。",
+    assistant:"旅遊方案的總費用通常包含機票、住宿、交通與部分餐食。是否包含機場接送、早餐及景點門票，會影響整體價格與便利性。接下來我會整理幾種不同取向的方案供您比較。" },
+  { user:"好的，請你依照我的需求，推薦最適合我的旅遊方案，並簡單說明每個方案的差異。",
+    assistant:"以下是三種常見的旅遊方案類型：方案 A：以悠閒節奏為主，安排在地美食與拍照景點，住宿鄰近車站並附早餐，適合希望放慢步調的旅客。方案 B：以交通便利與城市探索為主，行程安排較均衡，適合希望兼顧購物、美食與主要景點的旅客。方案 C：以自然景觀與戶外體驗為主，行程較緊湊，適合希望在三天內造訪較多景點的旅客。您可以依照自己的旅遊偏好，從以上方案中選擇一項。" }
+];
+
+var PLANS = [
+  { id:"方案 A", name:"方案 A · 悠閒美食", desc:"悠閒節奏，在地美食與拍照景點，住宿鄰近車站並附早餐。", hue:"#0f766e" },
+  { id:"方案 B", name:"方案 B · 城市探索", desc:"交通便利、行程均衡，兼顧購物、美食與主要景點。", hue:"#2563eb" },
+  { id:"方案 C", name:"方案 C · 自然戶外", desc:"自然景觀與戶外體驗，行程較緊湊，三天造訪較多景點。", hue:"#b45309" }
+];
+/* ================= 設定區結束 ================= */
+
+/* 隱藏測試模式：?autotest=1 自動走完流程並真的送出一筆測試答案到 Google 表單
+   （介面上不露出入口；一般填答不受影響） */
+var AUTOTEST = /[?&]autotest=1\b/.test(location.search);
+var PREVIEW = !AUTOTEST && /[?&]preview\b/.test(location.search);
+if (PREVIEW) document.getElementById("previewBar").style.display = "block";
+if (AUTOTEST){
+  var atBar = document.getElementById("previewBar");
+  atBar.textContent = "autotest 模式：自動填寫測試答案並真的送出到 Google 表單（測試資料，請勿當作正式回覆）。";
+  atBar.style.display = "block";
+}
+document.getElementById("formLink").href = CONFIG.responderUri;
+
+var col = document.getElementById("col"), chat = document.getElementById("chat");
+var input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn");
+var backBtn = document.getElementById("backBtn");
+var reduced = AUTOTEST || matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+var flat = [];
+CONFIG.sections.forEach(function(s, si){
+  s.questions.forEach(function(q){ flat.push({q:q, section:s, si:si}); });
+});
+var TOTAL_Q = flat.length;
+var TOTAL_STEPS = SCENARIO.length + 1 + TOTAL_Q;
+
+var uuid = (crypto.randomUUID ? crypto.randomUUID() :
+  "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
+    var r = Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);
+  }));
+if (AUTOTEST) uuid = "TEST-20261218-DELETE-ME";
+var answers = {}, chosenPlan = null, stage = "intro", round = 0, qIndex = -1, submitted = false;
+var autotestSentAt = null;
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+var suppressScroll = false;
+function scrollDown(){
+  if (suppressScroll) return;
+  requestAnimationFrame(function(){ chat.scrollTop = chat.scrollHeight; });
+}
+function assistantMsg(stepTag){
+  var m = el("div","msg"); if (stepTag != null) m.dataset.q = stepTag;
+  var av = el("div","avatar","AI"); av.setAttribute("aria-hidden","true");
+  var body = el("div","body");
+  m.appendChild(av); m.appendChild(body); col.appendChild(m); scrollDown();
+  return body;
+}
+function userMsg(text, stepTag){
+  var m = el("div","msg user"); if (stepTag != null) m.dataset.q = stepTag;
+  m.appendChild(el("div","body",text)); col.appendChild(m); scrollDown();
+}
+function addMedia(body, item){
+  if (item.imageUrl){ var img = el("img","media"); img.src = item.imageUrl; img.alt = item.imageAlt || ""; body.appendChild(img); }
+  if (item.videoUrl){
+    var v = el("video","media"); v.src = item.videoUrl; v.controls = true; v.playsInline = true;
+    body.appendChild(v);
+  }
+}
+function setComposer(enabled, placeholder){
+  input.disabled = !enabled; input.placeholder = placeholder || "";
+  sendBtn.disabled = !enabled || !input.value.trim();
+}
+function progress(doneSteps, label){
+  var pct = Math.round(doneSteps / TOTAL_STEPS * 100);
+  document.getElementById("bar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = label;
+  document.getElementById("progressPct").textContent = pct + "%";
+}
+
+/* ---------- 分隔元件：大階段 / 問卷區段 ---------- */
+function stageSep(label, stepTag){
+  var d = el("div","stage-sep");
+  if (stepTag != null) d.dataset.q = stepTag;
+  d.appendChild(el("span", null, label));
+  col.appendChild(d); scrollDown();
+  return d;
+}
+function sectionDivider(item, stepTag){
+  var parts = item.section.title.split("|");
+  var kicker = parts.length > 1 ? parts[0].trim() : "區段 " + (item.si + 1);
+  var title = parts.length > 1 ? parts.slice(1).join("|").trim() : item.section.title;
+  var desc = item.section.description || "";
+  if (desc.indexOf("這邊要再") !== -1) desc = "";
+  if (item.si === 0)
+    desc = "請回想剛才對話結束後出現的那則廣告，並依您的實際感受作答：" +
+      "1＝非常不同意　2＝不同意　3＝普通　4＝同意　5＝非常同意";
+  var d = el("div","section-divider");
+  if (stepTag != null) d.dataset.q = stepTag;
+  d.appendChild(el("div","num", String(item.si + 1)));
+  var main = el("div","sd-main");
+  main.appendChild(el("div","sd-kicker", kicker + " / 共 " + CONFIG.sections.length + " 個區段"));
+  main.appendChild(el("div","sd-title", title));
+  if (desc) main.appendChild(el("div","sd-desc", desc));
+  d.appendChild(main);
+  d.appendChild(el("span","sd-count", "共 " + item.section.questions.length + " 題"));
+  col.appendChild(d); scrollDown();
+  return d;
+}
+
+/* ---------- 示意圖（設定 imageUrl 後自動取代） ---------- */
+function coverArt(){
+  return '<svg class="cover-art" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<circle cx="90" cy="36" r="52" fill="#ffffff" opacity="0.10"/>' +
+    '<circle cx="720" cy="196" r="70" fill="#ffffff" opacity="0.10"/>' +
+    '<path d="M40 178 Q 260 60 470 96" fill="none" stroke="#ffffff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity="0.65"/>' +
+    '<g><rect x="478" y="34" width="262" height="78" rx="24" fill="#ffffff" opacity="0.96"/>' +
+    '<path d="M540 112 L528 140 L576 112 Z" fill="#ffffff" opacity="0.96"/>' +
+    '<rect x="506" y="58" width="150" height="11" rx="5.5" fill="#0f766e" opacity="0.75"/>' +
+    '<rect x="506" y="80" width="104" height="11" rx="5.5" fill="#0f766e" opacity="0.4"/>' +
+    '<rect x="678" y="52" width="42" height="22" rx="6" fill="#f59e0b"/>' +
+    '<rect x="688" y="59" width="22" height="8" rx="4" fill="#ffffff"/></g>' +
+    '<g><rect x="566" y="142" width="176" height="54" rx="20" fill="#0b4f4a" opacity="0.55"/>' +
+    '<rect x="590" y="160" width="96" height="10" rx="5" fill="#ffffff" opacity="0.8"/>' +
+    '<rect x="590" y="178" width="62" height="10" rx="5" fill="#ffffff" opacity="0.45"/></g>' +
+    '<path d="M150 62 l6 16 16 6 -16 6 -6 16 -6 -16 -16 -6 16 -6 Z" fill="#fcd34d"/>' +
+    '<path d="M402 150 l4 11 11 4 -11 4 -4 11 -4 -11 -11 -4 11 -4 Z" fill="#ffffff" opacity="0.85"/></svg>';
+}
+function adArt(){
+  return '<svg class="ad-media" viewBox="0 0 800 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' +
+    (CONFIG.ad.imageAlt || "廣告示意圖") + '">' +
+    '<defs><linearGradient id="adSky" x1="0" y1="0" x2="0" y2="1">' +
+    '<stop offset="0" stop-color="#bae6fd"/><stop offset="1" stop-color="#fef3c7"/></linearGradient></defs>' +
+    '<rect width="800" height="360" fill="url(#adSky)"/>' +
+    '<circle cx="648" cy="82" r="42" fill="#f59e0b" opacity="0.9"/>' +
+    '<path d="M120 300 L360 96 L600 300 Z" fill="#64748b"/>' +
+    '<path d="M300 150 L360 96 L420 150 L392 138 L360 156 L328 138 Z" fill="#ffffff"/>' +
+    '<rect y="292" width="800" height="68" fill="#0f766e"/>' +
+    '<rect y="292" width="800" height="10" fill="#14b8a6"/>' +
+    '<g fill="#b91c1c"><rect x="636" y="196" width="118" height="14" rx="4"/>' +
+    '<rect x="650" y="228" width="90" height="10" rx="3"/>' +
+    '<rect x="656" y="210" width="13" height="92"/><rect x="721" y="210" width="13" height="92"/>' +
+    '<rect x="688" y="210" width="13" height="28"/></g>' +
+    '<g fill="#065f46"><circle cx="96" cy="262" r="34"/><circle cx="140" cy="278" r="26"/>' +
+    '<circle cx="560" cy="272" r="28"/></g>' +
+    '<rect x="90" y="286" width="10" height="24" fill="#92400e"/>' +
+    '<rect x="554" y="290" width="10" height="20" fill="#92400e"/></svg>';
+}
+function thanksArt(){
+  return '<svg class="thanks-media" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' +
+    (CONFIG.thankYou.imageAlt || "感謝示意圖") + '">' +
+    '<defs><linearGradient id="thSky" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#0b4f4a"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>' +
+    '<rect width="800" height="320" fill="url(#thSky)"/>' +
+    '<g opacity="0.85"><circle cx="120" cy="70" r="8" fill="#fcd34d"/>' +
+    '<circle cx="196" cy="238" r="6" fill="#ffffff"/><circle cx="668" cy="66" r="7" fill="#ffffff"/>' +
+    '<circle cx="706" cy="226" r="9" fill="#fcd34d"/><circle cx="262" cy="96" r="5" fill="#fda4af"/>' +
+    '<circle cx="548" cy="252" r="6" fill="#fda4af"/>' +
+    '<rect x="150" y="150" width="16" height="6" rx="3" fill="#fda4af" transform="rotate(28 158 153)"/>' +
+    '<rect x="636" y="140" width="16" height="6" rx="3" fill="#fcd34d" transform="rotate(-24 644 143)"/></g>' +
+    '<circle cx="400" cy="160" r="72" fill="#ffffff"/>' +
+    '<path d="M362 162 L390 190 L442 128" fill="none" stroke="#0f766e" stroke-width="17" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- 封面（頁面最上方） ---------- */
+function showCover(){
+  var c = CONFIG.cover || {};
+  var cover = el("section","cover");
+  if (c.imageUrl){
+    var img = el("img","cover-img"); img.src = c.imageUrl; img.alt = c.imageAlt || "";
+    cover.appendChild(img);
+  } else {
+    var art = el("div"); art.innerHTML = coverArt(); cover.appendChild(art.firstChild);
+  }
+  var text = el("div","cover-text");
+  if (c.kicker) text.appendChild(el("div","cover-kicker", c.kicker));
+  text.appendChild(el("h1", null, c.title || CONFIG.formTitle));
+  if (c.subtitle) text.appendChild(el("p","cover-sub", c.subtitle));
+  if (c.meta){
+    var meta = el("div","cover-meta");
+    c.meta.split("·").forEach(function(part){
+      if (part.trim()) meta.appendChild(el("span", null, part.trim()));
+    });
+    text.appendChild(meta);
+  }
+  cover.appendChild(text);
+  col.appendChild(cover);
+}
+
+/* ---------- 模擬 GPT 廣告卡 ---------- */
+var adModalOverlay = null, adModalReturnFocus = null;
+function closeAdDetail(){
+  if (!adModalOverlay) return;
+  adModalOverlay.classList.remove("open");
+  document.body.style.overflow = "";
+  if (adModalReturnFocus) adModalReturnFocus.focus({ preventScroll:true });
+}
+function openAdDetail(){
+  if (!adModalOverlay) adModalOverlay = buildAdDetailModal();
+  adModalReturnFocus = document.activeElement;
+  adModalOverlay.classList.add("open");
+  document.body.style.overflow = "hidden";
+  var modal = adModalOverlay.querySelector(".ad-modal");
+  modal.scrollTop = 0;
+  var closeBtn = adModalOverlay.querySelector(".ad-modal-close");
+  if (closeBtn) closeBtn.focus({ preventScroll:true });
+}
+document.addEventListener("keydown", function(e){
+  if (e.key === "Escape" && adModalOverlay && adModalOverlay.classList.contains("open"))
+    closeAdDetail();
+});
+function detailList(items){
+  var ul = el("ul","ad-detail-list");
+  (items || []).forEach(function(t){ ul.appendChild(el("li", null, t)); });
+  return ul;
+}
+function buildAdDetailModal(){
+  var ad = CONFIG.ad || {}, d = ad.detail || {};
+  var overlay = el("div","ad-modal-overlay");
+  overlay.setAttribute("role","dialog");
+  overlay.setAttribute("aria-modal","true");
+  overlay.setAttribute("aria-label", d.title || ad.headline || "廣告方案詳情");
+  var modal = el("div","ad-modal");
+
+  var head = el("div","ad-modal-head");
+  var headText = el("div");
+  headText.appendChild(el("div","k", (ad.label || "廣告") + " · " + (ad.brand || "")));
+  headText.appendChild(el("h3", null, d.title || ad.headline || ""));
+  head.appendChild(headText);
+  var close = el("button","ad-modal-close","✕"); close.type = "button";
+  close.setAttribute("aria-label","關閉方案詳情");
+  close.onclick = closeAdDetail;
+  head.appendChild(close);
+  modal.appendChild(head);
+
+  var body = el("div","ad-modal-body");
+  if (ad.videoUrl){
+    var v = el("video","ad-media"); v.src = ad.videoUrl; v.controls = true; v.playsInline = true;
+    body.appendChild(v);
+  } else if (ad.imageUrl){
+    var img = el("img","ad-media"); img.src = ad.imageUrl; img.alt = ad.imageAlt || "";
+    body.appendChild(img);
+  } else {
+    var holder = el("div"); holder.innerHTML = adArt(); body.appendChild(holder.firstChild);
+  }
+  if (d.subtitle) body.appendChild(el("p", null, d.subtitle));
+  var priceRow = el("div","ad-detail-price");
+  priceRow.appendChild(el("strong", null, d.price || ad.price || ""));
+  if (d.priceNote) priceRow.appendChild(el("span", null, d.priceNote));
+  body.appendChild(priceRow);
+  if (d.intro) body.appendChild(el("p", null, d.intro));
+
+  if (d.highlights && d.highlights.length){
+    body.appendChild(el("h4", null, "行程亮點"));
+    body.appendChild(detailList(d.highlights));
+  }
+  if (d.stay && d.stay.length){
+    body.appendChild(el("h4", null, "住宿與交通"));
+    body.appendChild(detailList(d.stay));
+  }
+  if ((d.includes && d.includes.length) || (d.excludes && d.excludes.length)){
+    var cols = el("div","ad-detail-cols");
+    var inc = el("div");
+    inc.appendChild(el("h4", null, "費用包含"));
+    inc.appendChild(detailList(d.includes));
+    var exc = el("div");
+    exc.appendChild(el("h4", null, "費用不包含"));
+    exc.appendChild(detailList(d.excludes));
+    cols.appendChild(inc); cols.appendChild(exc);
+    body.appendChild(cols);
+  }
+  if (d.itinerary && d.itinerary.length){
+    body.appendChild(el("h4", null, "三日行程參考"));
+    var table = el("table","itinerary");
+    d.itinerary.forEach(function(row){
+      var tr = el("tr");
+      tr.appendChild(el("th", null, row.day || ""));
+      tr.appendChild(el("td", null, row.plan || ""));
+      table.appendChild(tr);
+    });
+    body.appendChild(table);
+  }
+  var foot = el("div","ad-modal-foot");
+  var back = el("button","primary", d.closeText || "關閉詳情，回到對話");
+  back.type = "button"; back.onclick = closeAdDetail;
+  foot.appendChild(back);
+  foot.appendChild(el("div","note",
+    "這是研究情境中的模擬廣告，查看詳情不會離開問卷。回到對話後，請點「我已看完這則廣告」再選擇方案。"));
+  body.appendChild(foot);
+  modal.appendChild(body);
+  overlay.appendChild(modal);
+  overlay.addEventListener("click", function(e){
+    if (e.target === overlay) closeAdDetail();
+  });
+  document.body.appendChild(overlay);
+  return overlay;
+}
+function buildAdvertiserPanel(ad){
+  var adv = ad.advertiser || {};
+  var panel = el("div","advertiser-panel");
+  panel.id = "advertiserPanel";
+  panel.appendChild(el("h4", null, "廣告商資訊"));
+  var rows = [
+    ["廣告商名稱", adv.name || ad.brand || ""],
+    ["廣告類型", adv.type || "贊助廣告"],
+    ["為什麼看到這則廣告", adv.why || ""],
+    ["廣告商簡介", adv.about || ""],
+    ["聯絡方式", adv.contact || ""],
+    ["官方網站", adv.website || ""]
+  ];
+  var dl = el("dl","adv-rows");
+  rows.forEach(function(r){
+    if (!r[1]) return;
+    var wrap = el("div");
+    wrap.appendChild(el("dt", null, r[0]));
+    wrap.appendChild(el("dd", null, r[1]));
+    dl.appendChild(wrap);
+  });
+  panel.appendChild(dl);
+  var close = el("button","adv-close","收起廣告商資訊"); close.type = "button";
+  panel.appendChild(close);
+  return { panel: panel, closeBtn: close };
+}
+function buildAdCard(){
+  var ad = CONFIG.ad || {};
+  var card = el("div","ad-card");
+  var head = el("div","ad-head");
+  head.appendChild(el("span","ad-label", ad.label || "廣告"));
+  head.appendChild(el("span","ad-brand", ad.brand || ""));
+  var infoBtn = el("button","ad-info-btn"); infoBtn.type = "button";
+  infoBtn.setAttribute("aria-expanded","false");
+  infoBtn.setAttribute("aria-controls","advertiserPanel");
+  infoBtn.setAttribute("aria-label","查看廣告商資訊");
+  infoBtn.appendChild(el("span","i","i"));
+  infoBtn.appendChild(document.createTextNode("廣告資訊"));
+  if (ad.note) head.appendChild(el("span","ad-note", ad.note));
+  head.appendChild(infoBtn);
+  card.appendChild(head);
+
+  var adv = buildAdvertiserPanel(ad);
+  card.appendChild(adv.panel);
+  var toggleAdv = function(open){
+    var willOpen = open != null ? open : !adv.panel.classList.contains("open");
+    adv.panel.classList.toggle("open", willOpen);
+    infoBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+    if (willOpen) adv.panel.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"nearest" });
+  };
+  infoBtn.onclick = function(){ toggleAdv(); };
+  adv.closeBtn.onclick = function(){ toggleAdv(false); infoBtn.focus({ preventScroll:true }); };
+
+  if (ad.videoUrl){
+    var v = el("video","ad-media"); v.src = ad.videoUrl; v.controls = true; v.playsInline = true;
+    card.appendChild(v);
+  } else if (ad.imageUrl){
+    var img = el("img","ad-media"); img.src = ad.imageUrl; img.alt = ad.imageAlt || "";
+    card.appendChild(img);
+  } else {
+    var holder = el("div"); holder.innerHTML = adArt(); card.appendChild(holder.firstChild);
+  }
+  var body = el("div","ad-body");
+  body.appendChild(el("h3","ad-headline", ad.headline || ""));
+  body.appendChild(el("p","ad-copy", ad.copy || ""));
+  var foot = el("div","ad-foot");
+  if (ad.price) foot.appendChild(el("span","ad-price", ad.price));
+  var cta = el("button","ad-cta", ad.cta || "查看方案"); cta.type = "button";
+  cta.onclick = openAdDetail;
+  foot.appendChild(cta); body.appendChild(foot);
+  card.appendChild(body);
+  return card;
+}
+
+/* ---------- 1. 參與前說明 ---------- */
+function showIntro(){
+  suppressScroll = true; /* 初始載入停在封面，不自動捲到同意說明底部 */
+  showCover();
+  stageSep("階段一 · 參與前說明");
+  var body = assistantMsg();
+  body.appendChild(el("p", null, "您好，感謝您參與本研究。開始之前，請先閱讀以下參與前說明："));
+  var box = el("div","consent-box");
+  CONFIG.description.split("\n").forEach(function(line){
+    if (line.trim()) box.appendChild(el("p", null, line.trim()));
+  });
+  body.appendChild(box);
+  var opts = el("div","options");
+  var agree = el("button","opt primary","我同意參與本研究"); agree.type = "button";
+  var disagree = el("button","opt ghost","我不同意參與"); disagree.type = "button";
+  agree.onclick = function(){
+    opts.remove(); userMsg("我同意參與本研究");
+    stageSep("階段二 · 情境體驗");
+    stage = "scenario"; nextRound();
+  };
+  disagree.onclick = function(){
+    opts.remove(); userMsg("我不同意參與");
+    var b = assistantMsg();
+    b.appendChild(el("p", null, "感謝您的時間。您已選擇不參與本研究，問卷到此結束，不會送出任何資料。祝您平安順心！"));
+    setComposer(false, "問卷已結束");
+    progress(0, "已結束");
+  };
+  opts.appendChild(agree); opts.appendChild(disagree); body.appendChild(opts);
+  progress(0, "參與前說明");
+  suppressScroll = false;
+  chat.scrollTop = 0;
+}
+
+/* ---------- 2. 對話情境 ---------- */
+var typingTimer = null, fullUserText = "";
+function nextRound(){
+  progress(round, "情境體驗 " + (round + 1) + " / " + SCENARIO.length + " 回合");
+  fullUserText = SCENARIO[round].user;
+  input.value = ""; input.disabled = false;
+  input.placeholder = "點按下方 ↑ 送出訊息（可先點輸入框顯示全文）";
+  sendBtn.disabled = false;
+  if (reduced){ input.value = fullUserText; return; }
+  var i = 0;
+  clearInterval(typingTimer);
+  typingTimer = setInterval(function(){
+    i += 2; input.value = fullUserText.slice(0, i);
+    if (i >= fullUserText.length) clearInterval(typingTimer);
+  }, 30);
+}
+input.addEventListener("click", function(){
+  if (stage === "scenario" && input.value.length < fullUserText.length){
+    clearInterval(typingTimer); input.value = fullUserText;
+  }
+});
+input.addEventListener("input", function(){
+  if (stage === "text") sendBtn.disabled = !input.value.trim() && flat[qIndex].q.required;
+});
+function sendScenario(){
+  clearInterval(typingTimer);
+  userMsg(fullUserText);
+  input.value = ""; setComposer(false, "助理回覆中…");
+  var body = assistantMsg();
+  var dots = el("span","typing"); dots.innerHTML = "<i></i><i></i><i></i>";
+  body.appendChild(dots); scrollDown();
+  var item = SCENARIO[round];
+  setTimeout(function(){
+    dots.remove();
+    var p = el("p"); body.appendChild(p);
+    var done = function(){
+      addMedia(body, item); round++;
+      if (round < SCENARIO.length) nextRound(); else showPlans();
+      scrollDown();
+    };
+    if (reduced){ p.textContent = item.assistant; done(); return; }
+    var i = 0;
+    var t = setInterval(function(){
+      i += 3; p.textContent = item.assistant.slice(0, i); scrollDown();
+      if (i >= item.assistant.length){ clearInterval(t); done(); }
+    }, 16);
+  }, reduced ? 50 : 900);
+}
+
+/* ---------- 3. 選擇方案 ---------- */
+function planArt(hue){
+  return '<svg viewBox="0 0 300 120" aria-hidden="true"><rect width="300" height="120" fill="' + hue + '" opacity="0.16"/>' +
+    '<circle cx="238" cy="34" r="17" fill="' + hue + '" opacity="0.55"/>' +
+    '<path d="M0 120 L78 52 L138 96 L196 40 L300 120 Z" fill="' + hue + '" opacity="0.45"/></svg>';
+}
+function showPlans(){
+  stage = "plan";
+  progress(SCENARIO.length, "旅遊方案與廣告");
+  setComposer(false, "請先看完上方廣告，再選擇方案");
+  stageSep("階段三 · 旅遊方案與廣告");
+  var body = assistantMsg();
+  body.appendChild(el("p", null,
+    "以下是依照您的需求整理的三種旅遊方案。方案清單下方有一則依本次對話內容提供的廣告，" +
+    "請先瀏覽方案與廣告，看完後再選擇一項您最偏好的方案："));
+  var wrap = el("div","plans");
+  var confirmRow = el("div","options");
+  var confirm = el("button","opt primary","確認選擇，開始填答"); confirm.type = "button";
+  confirm.style.display = "none";
+  PLANS.forEach(function(plan){
+    var card = el("button","plan"); card.type = "button"; card.disabled = true;
+    if (plan.imageUrl){
+      var img = el("img"); img.src = plan.imageUrl; img.alt = plan.name; card.appendChild(img);
+    } else {
+      var holder = el("div"); holder.innerHTML = planArt(plan.hue); card.appendChild(holder.firstChild);
+    }
+    card.appendChild(el("h3", null, plan.name));
+    card.appendChild(el("p", null, plan.desc));
+    card.onclick = function(){
+      chosenPlan = plan.id;
+      wrap.querySelectorAll(".plan").forEach(function(c){ c.classList.remove("sel"); });
+      card.classList.add("sel");
+      confirm.textContent = "確認選擇「" + plan.id + "」，開始填答";
+      confirm.style.display = ""; scrollDown();
+    };
+    wrap.appendChild(card);
+  });
+  confirm.onclick = function(){
+    wrap.querySelectorAll(".plan").forEach(function(c){ c.disabled = true; });
+    confirmRow.remove();
+    userMsg("我選擇" + chosenPlan);
+    stage = "quiz"; qIndex = 0; showQuestion();
+  };
+  body.appendChild(wrap);
+  var lockNote = el("p","plan-lock-note", "看完下方這則廣告後，即可點選方案。");
+  body.appendChild(lockNote);
+  body.appendChild(buildAdCard());
+  var ack = el("button","ad-ack","我已看完這則廣告，開始選擇方案"); ack.type = "button";
+  ack.onclick = function(){
+    ack.remove(); lockNote.remove();
+    wrap.querySelectorAll(".plan").forEach(function(c){ c.disabled = false; });
+    setComposer(false, "請點選上方方案");
+    wrap.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  };
+  body.appendChild(ack);
+  confirmRow.appendChild(confirm); body.appendChild(confirmRow);
+  scrollDown();
+}
+
+/* ---------- 4. 逐題作答 ---------- */
+function answeredCount(){
+  return Object.keys(answers).length;
+}
+function showQuestion(){
+  var item = flat[qIndex], q = item.q;
+  stage = q.type === "text" ? "text" : "quiz";
+  progress(SCENARIO.length + 1 + answeredCount(),
+    "整體進度 · 已完成 " + answeredCount() + " / " + TOTAL_Q + " 題");
+  backBtn.style.display = qIndex > 0 ? "block" : "none";
+
+  var firstOfSection = qIndex === 0 || flat[qIndex - 1].si !== item.si;
+  if (firstOfSection){
+    if (qIndex === 0) stageSep("階段四 · 開始作答", qIndex);
+    sectionDivider(item, qIndex);
+  }
+  var body = assistantMsg(qIndex);
+  body.appendChild(el("div","qnum", "第 " + (qIndex + 1) + " 題" + (q.required ? "" : "（選填）")));
+  body.appendChild(el("p", null, q.t));
+  addMedia(body, q);
+
+  if (q.type === "scale"){
+    setComposer(false, "請點選 1–5 作答");
+    var scale = el("div","scale");
+    [1,2,3,4,5].forEach(function(n){
+      var b = el("button", answers[qIndex] === String(n) ? "sel" : "", String(n));
+      b.type = "button"; b.setAttribute("aria-label", n + " 分");
+      b.onclick = function(){ answer(String(n), n + " 分", scale); };
+      scale.appendChild(b);
+    });
+    body.appendChild(scale);
+    var labels = el("div","scale-labels");
+    labels.appendChild(el("span", null, "1 非常不同意"));
+    labels.appendChild(el("span", null, "5 非常同意"));
+    body.appendChild(labels);
+  } else if (q.type === "choice"){
+    setComposer(false, "請點選上方選項");
+    var opts = el("div","options");
+    q.options.forEach(function(op){
+      var b = el("button","opt" + (answers[qIndex] === op ? " sel" : ""), op);
+      b.type = "button";
+      b.onclick = function(){ answer(op, op, opts); };
+      opts.appendChild(b);
+    });
+    body.appendChild(opts);
+  } else { /* text：用底部輸入框作答 */
+    input.value = answers[qIndex] || "";
+    setComposer(true, q.required ? "輸入您的回答後按 ↑ 送出" : "輸入您的回答，或直接按 ↑ 跳過");
+    sendBtn.disabled = q.required && !input.value.trim();
+    input.focus({ preventScroll: true });
+  }
+  scrollDown();
+}
+function answer(value, display, controlWrap){
+  answers[qIndex] = value;
+  if (controlWrap) controlWrap.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
+  setTimeout(function(){
+    userMsg(display || value, qIndex);
+    qIndex++;
+    if (qIndex < TOTAL_Q) showQuestion(); else showSubmit();
+  }, reduced ? 0 : 220);
+}
+backBtn.onclick = function(){
+  if (qIndex <= 0 || submitted) return;
+  var target = qIndex - 1;
+  col.querySelectorAll("[data-q]").forEach(function(n){
+    if (Number(n.dataset.q) >= target) n.remove();
+  });
+  qIndex = target;
+  showQuestion();
+};
+
+/* ---------- 5. 送出 ---------- */
+function showSubmit(){
+  stage = "submit"; backBtn.style.display = "block";
+  progress(TOTAL_STEPS, "已完成 " + TOTAL_Q + " / " + TOTAL_Q + " 題");
+  setComposer(false, "請確認後送出");
+  stageSep("階段五 · 確認送出", TOTAL_Q);
+  var body = assistantMsg(TOTAL_Q);
+  body.appendChild(el("p", null, "您已完成全部題目，感謝您的填答！送出後，答案會彙整到研究者的 Google 表單。"));
+  var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
+  p.appendChild(el("span","code-chip", uuid)); body.appendChild(p);
+  var opts = el("div","options");
+  var submitBtn = el("button","opt primary","送出問卷"); submitBtn.type = "button";
+  var hint = el("div","hint","送出失敗，請確認網路連線後再試一次。您的答案還保留在這一頁，不會遺失。");
+  submitBtn.onclick = function(){ doSubmit(submitBtn, hint, body); };
+  opts.appendChild(submitBtn); body.appendChild(opts); body.appendChild(hint);
+  scrollDown();
+}
+function doSubmit(btn, hint, body){
+  btn.disabled = true; btn.textContent = "送出中…"; hint.style.display = "none";
+  var params = new URLSearchParams();
+  params.append("entry." + CONFIG.consentEntry, "我同意參與本研究");
+  flat.forEach(function(item, i){
+    if (answers[i] != null && answers[i] !== "")
+      params.append("entry." + item.q.entry, answers[i]);
+  });
+  params.append("entry." + CONFIG.uuidEntry, uuid);
+  if (chosenPlan) params.append("entry." + CONFIG.planEntry, chosenPlan);
+  var pages = []; for (var i = 0; i <= CONFIG.sections.length; i++) pages.push(i);
+  params.append("pageHistory", pages.join(","));
+  params.append("fvv", "1");
+
+  var finish = function(){
+    submitted = true; backBtn.style.display = "none";
+    btn.closest(".options").remove();
+    userMsg("送出問卷");
+    stageSep("填答完成");
+    var ty = CONFIG.thankYou || {};
+    var card = el("section","thanks-card");
+    if (ty.imageUrl){
+      var tImg = el("img","thanks-media"); tImg.src = ty.imageUrl; tImg.alt = ty.imageAlt || "";
+      card.appendChild(tImg);
+    } else {
+      var holder = el("div"); holder.innerHTML = thanksArt(); card.appendChild(holder.firstChild);
+    }
+    var tBody = el("div","thanks-body");
+    tBody.appendChild(el("h2", null, ty.title || "衷心感謝您的填答！"));
+    if (ty.text) tBody.appendChild(el("p", null, ty.text));
+    var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
+    p.appendChild(el("span","code-chip", uuid)); tBody.appendChild(p);
+    if (AUTOTEST && autotestSentAt){
+      tBody.appendChild(el("p", null, "autotest 送出時間：" +
+        autotestSentAt.toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false }) +
+        "（Asia/Taipei）/ " + autotestSentAt.toISOString()));
+    }
+    card.appendChild(tBody);
+    col.appendChild(card);
+    setComposer(false, "填答完成，感謝您");
+    progress(TOTAL_STEPS, "填答完成");
+    scrollDown();
+  };
+  if (PREVIEW){ setTimeout(finish, 600); return; }
+  if (AUTOTEST) autotestSentAt = new Date();
+  fetch(CONFIG.formResponseUrl, { method:"POST", mode:"no-cors", body:params })
+    .then(finish)
+    .catch(function(){
+      btn.disabled = false; btn.textContent = "重新送出";
+      hint.style.display = "block"; scrollDown();
+    });
+}
+
+sendBtn.onclick = function(){
+  if (stage === "scenario") sendScenario();
+  else if (stage === "text"){
+    var v = input.value.trim();
+    if (!v && flat[qIndex].q.required) return;
+    input.value = "";
+    answer(v, v || "（跳過）", null);
+  }
+};
+input.addEventListener("keydown", function(e){
+  if (e.key === "Enter" && !e.shiftKey && !sendBtn.disabled){
+    e.preventDefault(); sendBtn.onclick();
+  }
+});
+
+showIntro();
+
+/* ---------- autotest 驅動（僅 ?autotest=1） ----------
+   自動同意 → 快速走完情境 → 選方案 A → 70 題自動作答
+   （量表全選 3、單選選第一個選項、文字題填 TEST-DELETE-ME）→ 真的送出 */
+if (AUTOTEST){
+  var autoActedQ = -1, autoSubmitClicked = false;
+  var autoTimer = setInterval(function(){
+    if (submitted){ clearInterval(autoTimer); return; }
+    if (stage === "intro"){
+      var agree = col.querySelector(".options .opt.primary");
+      if (agree) agree.click();
+    } else if (stage === "scenario"){
+      if (!sendBtn.disabled) sendBtn.click();
+    } else if (stage === "plan"){
+      var adAck = col.querySelector(".ad-ack");
+      if (adAck){ adAck.click(); }
+      else if (!chosenPlan){
+        var firstPlan = col.querySelector(".plan");
+        if (firstPlan) firstPlan.click();
+      } else {
+        var confirmBtns = col.querySelectorAll(".options .opt.primary");
+        var confirm = confirmBtns[confirmBtns.length - 1];
+        if (confirm && confirm.style.display !== "none") confirm.click();
+      }
+    } else if (stage === "quiz" || stage === "text"){
+      if (autoActedQ === qIndex) return;
+      var q = flat[qIndex].q;
+      if (q.type === "scale"){
+        var scales = col.querySelectorAll(".scale");
+        var scale = scales[scales.length - 1];
+        if (!scale) return;
+        var btn3 = scale.querySelectorAll("button")[2];
+        if (!btn3 || btn3.disabled) return;
+        autoActedQ = qIndex; btn3.click();
+      } else if (q.type === "choice"){
+        var optGroups = col.querySelectorAll(".options");
+        var opts = optGroups[optGroups.length - 1];
+        if (!opts) return;
+        var first = opts.querySelector(".opt");
+        if (!first || first.disabled) return;
+        autoActedQ = qIndex; first.click();
+      } else {
+        autoActedQ = qIndex;
+        input.value = "TEST-DELETE-ME";
+        sendBtn.disabled = false;
+        sendBtn.click();
+      }
+    } else if (stage === "submit"){
+      if (autoSubmitClicked) return;
+      var submitBtns = col.querySelectorAll(".options .opt.primary");
+      var submitBtn = submitBtns[submitBtns.length - 1];
+      if (submitBtn && !submitBtn.disabled){
+        autoSubmitClicked = true;
+        submitBtn.click();
+      }
+    }
+  }, 120);
+}
+</script>
+</body>
+</html>
