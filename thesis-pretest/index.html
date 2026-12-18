@@ -28,7 +28,8 @@
   header{flex:none;display:flex;align-items:center;gap:.5rem;padding:.65rem 1rem;
     border-bottom:1px solid var(--border);font-size:.9rem}
   header .dot{width:.6rem;height:.6rem;border-radius:50%;background:var(--accent);flex:none}
-  header .sub{color:var(--muted);margin-left:auto;font-size:.8rem;white-space:nowrap}
+  header strong{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header .sub{color:var(--muted);margin-left:auto;font-size:.8rem;white-space:nowrap;flex:none}
   #previewBar{display:none;flex:none;background:#fef3c7;color:#92400e;text-align:center;
     font-size:.82rem;padding:.4rem 1rem}
   @media (prefers-color-scheme: dark){#previewBar{background:#453208;color:#fcd34d}}
@@ -261,8 +262,8 @@
   /* ---------- 手機版 ---------- */
   @media (max-width:640px){
     .col{padding:1rem .85rem .85rem;gap:1rem}
-    header{padding:.6rem .85rem}
-    header .sub{font-size:.74rem}
+    header{padding:.6rem .85rem;font-size:.8rem}
+    header .sub{display:none}
     .msg{gap:.55rem}
     .avatar{width:1.7rem;height:1.7rem;font-size:.66rem}
     .msg.user .body{max-width:88%}
@@ -307,7 +308,7 @@
 <body>
 <header>
   <span class="dot" aria-hidden="true"></span>
-  <strong>AI 購物助理</strong>
+  <strong title="CHATGPT 廣告之知覺屬性對消費者廣告行為之影響">CHATGPT 廣告之知覺屬性對消費者廣告行為之影響</strong>
   <span class="sub">研究問卷 · 匿名填答</span>
 </header>
 <div id="previewBar">預覽模式：填答不會送出到 Google 表單，僅供檢查流程。</div>
