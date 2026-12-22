@@ -249,7 +249,7 @@
   .plan-lock-note{color:var(--muted);font-size:.86rem;margin:.65rem 0 0}
   /* GPT 廣告形式（比照官方截圖）：上方灰字提示，無框透明底融入對話，
      左側圓角方圖，右側廣告主／粗體標題／灰色說明／了解更多連結，
-     右上角中文「廣告」標籤＋輕灰底 ••• 圓鈕（直觀可點） */
+     右上角小灰底中文「廣告」標籤＋純三個小黑點 •••（無圓形底色） */
   .ad-unit{margin-top:.9rem}
   .msg .body .ad-intro{margin:0 0 .55rem;color:var(--muted);font-size:15px;line-height:1.4}
   .ad-card{border:none;background:transparent;display:flex;align-items:flex-start;
@@ -266,30 +266,29 @@
   .ad-favicon.plain{width:1.65rem;height:1.65rem;font-size:.82rem}
   .ad-brand{color:var(--text);font-weight:500;font-size:15px;min-width:0;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  /* 右上角：中文「廣告」標籤＋ ••• 同高對齊（比照 GPT 實際廣告比例）；
-     ••• 無底色、圖示約 18px，點擊熱區 38px 以透明範圍擴大、
-     負邊距抵銷版面高度，不撐高廣告列 */
-  .ad-actions{margin-left:auto;flex:none;display:flex;align-items:center;gap:.3rem}
-  .ad-label{display:inline-flex;align-items:center;min-height:24px;
-    background:#f3f4f6;color:#4b5563;font-weight:500;font-size:.78rem;
-    border-radius:.4rem;padding:0 .5rem;line-height:1.3;white-space:nowrap}
+  /* 右上角（比照 GPT 實際廣告截圖）：小灰底圓角「廣告」標籤＋
+     純三個小黑點 •••，無圓形底色、無按鈕框，兩者垂直置中。
+     ••• 視覺約 15px 寬（點徑 3px、間距 3px），與標籤間距約 7px；
+     點擊熱區 36×38px 以透明範圍擴大（點點靠左對齊、右側透明
+     延伸），負邊距抵銷版面高度，不撐高廣告列 */
+  .ad-actions{margin-left:auto;flex:none;display:flex;align-items:center;gap:0}
+  .ad-label{display:inline-flex;align-items:center;
+    background:#f3f4f4;color:#555;font-weight:500;font-size:12px;
+    border-radius:999px;padding:2px 7px;line-height:1.35;white-space:nowrap}
   @media (prefers-color-scheme: dark){.ad-label{background:#3a3a3a;color:#d4d4d4}}
-  .ad-info-btn{flex:none;width:38px;height:38px;min-height:38px;border-radius:50%;
-    border:none;background:transparent;color:#4b5563;
-    display:inline-flex;align-items:center;justify-content:center;padding:0;
-    margin:-7px -6px -7px 0;
-    transition:background .15s ease,transform .1s ease}
-  @media (prefers-color-scheme: dark){.ad-info-btn{color:#d4d4d4}}
+  .ad-info-btn{flex:none;width:36px;height:38px;min-height:38px;
+    border:none;background:transparent;color:#333;
+    display:inline-flex;align-items:center;justify-content:flex-start;
+    padding:0 0 0 7px;margin:-9px -12px -9px 0;
+    transition:opacity .15s ease}
+  @media (prefers-color-scheme: dark){.ad-info-btn{color:#e5e5e5}}
   .ad-info-dots{display:inline-flex;gap:3px;align-items:center}
-  .ad-info-dots i{width:4px;height:4px;border-radius:50%;background:currentColor}
-  .ad-info-btn:hover{background:#f3f4f6}
-  @media (prefers-color-scheme: dark){.ad-info-btn:hover{background:#3a3a3a}}
-  .ad-info-btn:active{background:#e5e7eb;transform:scale(.94)}
-  @media (prefers-color-scheme: dark){.ad-info-btn:active{background:#454545}}
+  .ad-info-dots i{width:3px;height:3px;border-radius:50%;background:currentColor}
+  .ad-info-btn:hover{background:transparent;opacity:.65}
+  .ad-info-btn:active{background:transparent;opacity:.45}
   .ad-info-btn:focus-visible,.ad-cta:focus-visible{
     outline:2px solid var(--accent);outline-offset:2px}
-  @media (prefers-reduced-motion:reduce){.ad-info-btn{transition:none}
-    .ad-info-btn:active{transform:none}}
+  @media (prefers-reduced-motion:reduce){.ad-info-btn{transition:none}}
   .ad-headline{margin:.35rem 0 .15rem;font-size:16.5px;font-weight:700;line-height:1.4;color:var(--text)}
   .msg .body .ad-copy{margin:0;line-height:1.5;color:var(--muted);font-size:14.6px}
   .ad-cta{margin-top:.4rem;background:none;color:var(--text);border:none;
@@ -409,10 +408,7 @@
     .ad-thumb-media{border-radius:.65rem}
     .ad-brand{font-size:14.5px}
     .ad-top-row{gap:.32rem}
-    .ad-actions{gap:.38rem}
     .ad-favicon{width:1.15rem;height:1.15rem;font-size:.62rem}
-    .ad-label{font-size:.75rem;padding:0 .45rem}
-    .ad-actions{gap:.25rem}
     .ad-headline{margin-top:.45rem}
     .msg .body .ad-copy{font-size:14px;line-height:1.55}
     .ad-cta{margin-top:.5rem;padding:.25rem 0}
