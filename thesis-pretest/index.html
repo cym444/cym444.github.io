@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; media-src 'self' data:; connect-src https://docs.google.com; form-action https://docs.google.com; base-uri 'none'; object-src 'none'" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="X-Content-Type-Options" content="nosniff" />
 <link rel="icon" href="data:," />
 <title>前測問卷填寫網頁</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -160,23 +163,16 @@
     padding:.85rem 1rem;font-weight:800;font-size:1rem;min-height:3.1rem}
   .guide-start:hover{filter:brightness(1.07)}
   .guide-start:disabled{opacity:.6;cursor:default}
-  /* 題目上一題 / 下一題導覽（修改答案用，觸控高度足夠） */
-  .q-nav{display:flex;gap:.6rem;margin-top:.95rem;max-width:32rem}
-  .q-nav button{flex:1;border-radius:.85rem;padding:.65rem 1rem;
-    font-weight:700;min-height:3rem}
-  .q-prev{background:var(--bg);color:var(--text);border:1px solid var(--border)}
-  .q-prev:hover{border-color:var(--accent);color:var(--accent)}
-  .q-next{background:var(--bg);color:var(--accent);border:1.5px solid var(--accent)}
-  .q-next:hover{background:var(--accent-soft)}
-  .q-next:disabled{color:var(--muted);border-color:var(--border);opacity:.55;cursor:default}
-  .q-next:disabled:hover{background:var(--bg)}
+  /* 補答定位：捲到未答題目時短暫 highlight，讓填答者一眼找到 */
+  .msg .body{border-radius:.9rem;transition:box-shadow .3s ease,background .3s ease}
+  .msg.highlight .body{background:var(--accent-soft);
+    box-shadow:0 0 0 2px var(--accent);padding:.55rem .7rem}
+  @media (prefers-reduced-motion:reduce){.msg .body{transition:none}}
   .edit-note{color:var(--accent);font-size:.85rem;font-weight:700;margin-top:.55rem}
   .missing-note{color:var(--danger);font-weight:700}
   footer{flex:none;background:var(--bg)}
   .foot-col{max-width:48rem;margin:0 auto;padding:.4rem 1rem calc(.7rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   #progressRow{display:flex;align-items:center;gap:.7rem;font-size:.8rem;color:var(--muted);padding:.35rem .1rem}
-  #backBtn{background:none;border:none;color:var(--muted);padding:.3rem .2rem;font-size:.85rem;display:none;min-height:2.25rem}
-  #backBtn:hover{color:var(--accent)}
   #barWrap{flex:1;height:.45rem;background:var(--bubble);border-radius:999px;overflow:hidden}
   #bar{height:100%;width:0;background:var(--accent);border-radius:999px;transition:width .35s ease}
   #composer{display:flex;align-items:flex-end;gap:.5rem;border:1px solid var(--border);
@@ -401,6 +397,9 @@
     .consent-contact .consent-defs li{grid-template-columns:5em 1fr}
     .consent-closing{margin-top:.85rem;padding-top:.75rem}
     .consent-dots{margin:.7rem 0 .6rem}
+    .consent-card[data-page="1"] .consent-body{font-size:.88rem;line-height:1.6}
+    .consent-card[data-page="1"] .consent-summary{padding:.65rem .85rem}
+    .consent-card[data-page="1"] .consent-defs li{padding:.42rem 0}
     .ad-card{gap:.75rem}
     .ad-thumb{width:80px;height:80px}
     .ad-thumb-media{border-radius:.65rem}
@@ -431,7 +430,6 @@
 <footer>
   <div class="foot-col">
     <div id="progressRow">
-      <button id="backBtn" type="button">← 上一題</button>
       <span id="progressText">尚未開始</span>
       <div id="barWrap"><div id="bar"></div></div>
       <span id="progressPct">0%</span>
@@ -462,7 +460,7 @@
    ============================================================ */
 var CONFIG = {
  "formTitle": "CHATGPT 廣告之知覺屬性對消費者廣告行為之影響-前測問卷",
- "description": "研究介紹與填答資格\n親愛的填答者您好：\n我是國立臺灣科技大學MBA碩士班的研究生黎芝穎，目前正在欒斌教授的指導下進行碩士論文研究。\n本研究旨在了解消費者與生成式 AI 工具（CHAT GPT）互動後，對其推薦廣告的感知、信任、隱私顧慮及後續行為意圖，懇請您撥冗協助填寫本問卷。\n【基礎篩選】\n本問卷第一階段為基礎資訊確認，無論您是否有使用過CHATGPT，皆可往下繼續填答本問卷。\n\n📝填答說明\n本問卷分為四大主體，共計11個區段，預計填答時間：約需8分鐘\n題目答案沒有對錯之分，請依您的真實經驗與感受作答\n\n廣告經驗與感受：了解您對 ChatGPT廣告的整體感受與經驗\n情境互動：透過模擬對話，了解 GPT 廣告的呈現情境\n廣告行為：了解您對於廣告的後續消費者行為\n基礎資訊：了解填答者基礎資訊\n\n📝自願參與及權益保障\n1. 本問卷採匿名方式進行，不會蒐集您的姓名、電子郵件或任何可辨識個人身分的資料。\n2. 填答內容僅供本學術研究使用，結果僅以整體統計方式呈現，不單獨揭露任何個人的作答內容。\n3. 本研究無已知風險， 若您對問卷內容感到不適，可隨時停止填答。\n\n📝聯絡資訊與同意確認\n若您對本研究有任何疑問，歡迎與研究者聯繫 ！\n\n國立臺灣科技大學 MBA碩士班\n指導教授：欒斌 博士\n研究學生：黎芝穎\n聯絡資訊：pcm755@gmail.com\n\n衷心感謝您的協助與寶貴意見！\n敬祝 平安順心",
+ "description": "研究介紹與填答資格\n親愛的填答者您好：\n我是國立臺灣科技大學MBA碩士班的研究生黎芝穎，目前正在欒斌教授的指導下進行碩士論文研究。\n本研究旨在了解消費者與生成式 AI 工具（CHAT GPT）互動後，對其推薦廣告的感知、信任、隱私顧慮及後續行為意圖，懇請您撥冗協助填寫本問卷。\n【基礎篩選】\n本問卷第一階段為基礎資訊確認，無論您是否有使用過CHATGPT，皆可往下繼續填答本問卷。\n\n📝填答說明\n本問卷分為四大主體，共計11個區段，預計填答時間：約需8分鐘\n題目答案沒有對錯之分，請依您的真實經驗與感受作答\n填答過程中，您可以隨時捲回任一題目更換答案，送出前請確認每一題皆已作答。\n\n廣告經驗與感受：了解您對 ChatGPT廣告的整體感受與經驗\n情境互動：透過模擬對話，了解 GPT 廣告的呈現情境\n廣告行為：了解您對於廣告的後續消費者行為\n基礎資訊：了解填答者基礎資訊\n\n📝自願參與及權益保障\n1. 本問卷採匿名方式進行，不會蒐集您的姓名、電子郵件或任何可辨識個人身分的資料。\n2. 填答內容僅供本學術研究使用，結果僅以整體統計方式呈現，不單獨揭露任何個人的作答內容。\n3. 本研究無已知風險， 若您對問卷內容感到不適，可隨時停止填答。\n\n📝聯絡資訊與同意確認\n若您對本研究有任何疑問，歡迎與研究者聯繫 ！\n\n國立臺灣科技大學 MBA碩士班\n指導教授：欒斌 博士\n研究學生：黎芝穎\n聯絡資訊：pcm755@gmail.com\n\n衷心感謝您的協助與寶貴意見！\n敬祝 平安順心",
  "formResponseUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfijmAFEM1pjRr4sVlePwfKujAlCOXm7Q5bCQUj4oBSGNtKSA/formResponse",
  "consentEntry": 278294134,
  "uuidEntry": 1437492372,
@@ -996,21 +994,13 @@ var PLANS = [
 ];
 /* ================= 設定區結束 ================= */
 
-/* 隱藏測試模式：?autotest=1 自動走完流程並真的送出一筆測試答案到 Google 表單
-   （介面上不露出入口；一般填答不受影響） */
-var AUTOTEST = /[?&]autotest=1\b/.test(location.search);
-var PREVIEW = !AUTOTEST && /[?&]preview\b/.test(location.search);
+/* 預覽模式：?preview 僅供研究者檢查流程，填答不會送出到 Google 表單 */
+var PREVIEW = /[?&]preview\b/.test(location.search);
 if (PREVIEW) document.getElementById("previewBar").style.display = "block";
-if (AUTOTEST){
-  var atBar = document.getElementById("previewBar");
-  atBar.textContent = "autotest 模式：自動填寫測試答案並真的送出到 Google 表單（測試資料，請勿當作正式回覆）。";
-  atBar.style.display = "block";
-}
 
 var col = document.getElementById("col"), chat = document.getElementById("chat");
 var input = document.getElementById("input"), sendBtn = document.getElementById("sendBtn");
-var backBtn = document.getElementById("backBtn");
-var reduced = AUTOTEST || matchMedia("(prefers-reduced-motion: reduce)").matches;
+var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 var flat = [];
 CONFIG.sections.forEach(function(s, si){
@@ -1020,15 +1010,25 @@ var TOTAL_Q = flat.length;
 var SCREEN_Q = 3; /* 基本篩選題數（情境之前作答，答任何選項都繼續） */
 var TOTAL_STEPS = SCREEN_Q + SCENARIO.length + 1 + (TOTAL_Q - SCREEN_Q);
 
-var uuid = (crypto.randomUUID ? crypto.randomUUID() :
-  "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function(c){
-    var r = Math.random()*16|0; return (c==="x"?r:(r&0x3|0x8)).toString(16);
-  }));
-if (AUTOTEST) uuid = "TEST-20261222-DELETE-ME";
-var answers = {}, chosenPlan = null, stage = "intro", round = 0, qIndex = -1, submitted = false;
+var uuid = (function(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  if (window.crypto && crypto.getRandomValues){
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    b[6] = (b[6] & 0x0f) | 0x40; /* version 4 */
+    b[8] = (b[8] & 0x3f) | 0x80; /* variant */
+    var hex = Array.prototype.map.call(b, function(x){
+      return ("0" + x.toString(16)).slice(-2);
+    }).join("");
+    return hex.slice(0,8) + "-" + hex.slice(8,12) + "-" + hex.slice(12,16) +
+      "-" + hex.slice(16,20) + "-" + hex.slice(20);
+  }
+  return "id-" + Date.now().toString(36); /* 無 crypto 的環境保險，不致中斷填答 */
+})();
+var answers = {}, chosenPlan = null, stage = "intro", round = 0, qIndex = -1;
+var submitted = false, submitting = false;
 var adInfoClicked = false, adDetailClicked = false;
 var scenarioDone = false, fillingMissing = false, advancing = false;
-var autotestSentAt = null;
 
 function el(tag, cls, text){
   var e = document.createElement(tag);
@@ -1120,7 +1120,7 @@ function coverArt(){
 }
 function thanksArt(){
   return '<svg class="thanks-media" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' +
-    (CONFIG.thankYou.imageAlt || "感謝示意圖") + '">' +
+    (CONFIG.thankYou.imageAlt || "感謝示意圖").replace(/"/g, "&quot;") + '">' +
     '<defs><linearGradient id="thSky" x1="0" y1="0" x2="1" y2="1">' +
     '<stop offset="0" stop-color="#0b4f4a"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs>' +
     '<rect width="800" height="320" fill="url(#thSky)"/>' +
@@ -1435,9 +1435,10 @@ function consentPages(){
    聯絡頁的學校＋欄位 → 聯絡卡、結尾祝福 → 分隔線後置中。
    重點詞（11個區段／約需8分鐘／匿名）粗體標示。 */
 function consentRich(parent, text){
-  text.split(/(11個區段|約需8分鐘|匿名)/).forEach(function(part){
+  text.split(/(11個區段|約需8分鐘|匿名|隨時捲回任一題目更換答案)/).forEach(function(part){
     if (!part) return;
-    if (part === "11個區段" || part === "約需8分鐘" || part === "匿名")
+    if (part === "11個區段" || part === "約需8分鐘" || part === "匿名" ||
+        part === "隨時捲回任一題目更換答案")
       parent.appendChild(el("strong","consent-key", part));
     else parent.appendChild(document.createTextNode(part));
   });
@@ -1537,6 +1538,7 @@ function showIntro(){
     card.querySelectorAll("button").forEach(function(b){ b.disabled = true; });
   }
   function renderPage(i, alignTop){
+    card.dataset.page = i;
     while (card.firstChild) card.removeChild(card.firstChild);
     var page = pages[i], last = i === pages.length - 1;
 
@@ -1606,7 +1608,6 @@ function showIntro(){
 /* ---------- 2. 對話情境 ---------- */
 function showScenarioGuide(){
   stage = "guide";
-  backBtn.style.display = "none";
   progress(SCREEN_Q, "情境體驗說明");
   setComposer(false, "請先閱讀上方情境體驗說明");
   stageSep("階段三 · 情境體驗");
@@ -1659,7 +1660,8 @@ function sendScenario(){
   userMsg(fullUserText);
   input.value = ""; setComposer(false, "助理回覆中…");
   var body = assistantMsg();
-  var dots = el("span","typing"); dots.innerHTML = "<i></i><i></i><i></i>";
+  var dots = el("span","typing");
+  dots.appendChild(el("i")); dots.appendChild(el("i")); dots.appendChild(el("i"));
   body.appendChild(dots); scrollDown();
   var item = SCENARIO[round];
   setTimeout(function(){
@@ -1733,7 +1735,7 @@ function showPlans(){
   scrollDown();
 }
 
-/* ---------- 4. 逐題作答（可回上一題 / 捲回原題修改答案） ---------- */
+/* ---------- 4. 逐題作答（捲回原題即可修改答案） ---------- */
 function answeredCount(){
   return Object.keys(answers).length;
 }
@@ -1751,7 +1753,7 @@ function advanceFrom(index){
   qIndex = index + 1;
   if (fillingMissing){
     var miss = missingIndices();
-    if (miss.length){ qIndex = miss[0]; showQuestion(); }
+    if (miss.length) goToMissing(miss[0]);
     else { fillingMissing = false; showSubmit(); }
     return;
   }
@@ -1759,21 +1761,14 @@ function advanceFrom(index){
   else if (qIndex < TOTAL_Q) showQuestion();
   else showSubmit();
 }
-function goBack(){
-  if (submitted || advancing || qIndex <= 0) return;
-  fillingMissing = false;
-  var target = qIndex - 1;
-  col.querySelectorAll("[data-q]").forEach(function(n){
-    if (Number(n.dataset.q) >= target) n.remove();
-  });
-  qIndex = target;
-  showQuestion();
-}
-function goNext(index){
-  if (submitted || advancing || index !== qIndex) return;
-  if (answers[qIndex] == null || answers[qIndex] === "") return;
-  userMsg(displayAnswer(qIndex), qIndex);
-  advanceFrom(qIndex);
+/* 補答定位：該題已呈現就捲過去並短暫 highlight（原地點選作答），
+   尚未呈現才 showQuestion 呈現 */
+function goToMissing(i){
+  var node = col.querySelector('.msg:not(.user)[data-q="' + i + '"]');
+  if (!node){ qIndex = i; showQuestion(); return; }
+  node.classList.add("highlight");
+  node.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  setTimeout(function(){ node.classList.remove("highlight"); }, 1800);
 }
 function showQuestion(){
   var item = flat[qIndex], q = item.q, myIndex = qIndex;
@@ -1783,8 +1778,6 @@ function showQuestion(){
   progress(doneSteps,
     (fillingMissing ? "補答中 · " : "整體進度 · ") +
     "已完成 " + answeredCount() + " / " + TOTAL_Q + " 題");
-  /* 上一題：篩選、量表、基礎資訊每一題都能回上一題修改（第一題除外） */
-  backBtn.style.display = qIndex > 0 ? "block" : "none";
 
   var firstOfSection = qIndex === 0 || flat[qIndex - 1].si !== item.si;
   if (firstOfSection){
@@ -1830,33 +1823,18 @@ function showQuestion(){
   if (answers[myIndex] != null && answers[myIndex] !== "")
     body.appendChild(el("div","edit-note",
       "目前答案：" + displayAnswer(myIndex) +
-      "。可點選其他選項修改，或按「下一題」保留原答案。"));
+      "。可點選其他選項修改答案。"));
 
-  /* 上一題 / 下一題導覽：下一題須已作答才能前往（每一題都要填） */
-  if (myIndex > 0 || (answers[myIndex] != null && answers[myIndex] !== "")){
-    var nav = el("div","q-nav");
-    var prev = el("button","q-prev","← 上一題"); prev.type = "button";
-    prev.disabled = myIndex === 0;
-    prev.onclick = function(){ if (myIndex === qIndex) goBack(); };
-    nav.appendChild(prev);
-    var next = el("button","q-next",
-      myIndex === TOTAL_Q - 1 ? "前往確認送出 →" : "下一題 →");
-    next.type = "button";
-    next.disabled = answers[myIndex] == null || answers[myIndex] === "";
-    next.onclick = function(){ goNext(myIndex); };
-    nav.appendChild(next);
-    body.appendChild(nav);
-  }
   scrollDown();
 }
 function answer(value, display, controlWrap, index, btn, body){
-  if (submitted) return;
+  if (submitted || submitting) return;
   if (index == null) index = qIndex;
   answers[index] = value;
   if (controlWrap && btn) controlWrap.querySelectorAll("button").forEach(function(b){
     b.classList.toggle("sel", b === btn);
   });
-  if (index !== qIndex){
+  if (index !== qIndex || fillingMissing){
     /* 捲回已答題目原地修改：更新選中狀態與答案泡泡，不打斷目前進度 */
     var bubble = col.querySelector('.msg.user[data-q="' + index + '"] .body');
     if (bubble) bubble.textContent = display || value;
@@ -1865,28 +1843,46 @@ function answer(value, display, controlWrap, index, btn, body){
       if (!note){ note = el("div","edit-note"); body.appendChild(note); }
       note.textContent = "已更新答案：" + (display || value);
     }
+    if (fillingMissing){
+      var miss = missingIndices();
+      if (miss.length) goToMissing(miss[0]);
+      else { fillingMissing = false; showSubmit(); }
+    } else if (submitBody && !submitted){
+      /* 確認送出區已呈現時同步更新其內容（不捲動打斷修改） */
+      renderSubmit(submitBody);
+    }
     return;
   }
   if (advancing) return;
   advancing = true;
-  if (body) body.querySelectorAll(".q-nav button").forEach(function(b){ b.disabled = true; });
   setTimeout(function(){
     advancing = false;
     userMsg(display || value, index);
     advanceFrom(index);
   }, reduced ? 0 : 220);
 }
-backBtn.onclick = goBack;
 
 /* ---------- 5. 送出 ---------- */
+var submitBody = null, submitSep = null;
 function showSubmit(){
-  stage = "submit"; backBtn.style.display = "block";
+  stage = "submit";
+  if (submitBody && document.contains(submitBody)){
+    /* 確認送出區已呈現：更新內容並捲回去，不重複堆疊 */
+    renderSubmit(submitBody);
+    submitSep.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    return;
+  }
+  submitSep = stageSep("階段六 · 確認送出", TOTAL_Q);
+  submitBody = assistantMsg(TOTAL_Q);
+  renderSubmit(submitBody);
+  scrollDown();
+}
+function renderSubmit(body){
+  while (body.firstChild) body.removeChild(body.firstChild);
   var miss = missingIndices();
   progress(Math.round(TOTAL_STEPS * answeredCount() / TOTAL_Q),
     "已完成 " + answeredCount() + " / " + TOTAL_Q + " 題");
   setComposer(false, miss.length ? "尚有題目未作答，請先補答" : "請確認後送出");
-  stageSep("階段六 · 確認送出", TOTAL_Q);
-  var body = assistantMsg(TOTAL_Q);
   var opts = el("div","options");
   var hint = el("div","hint","送出失敗，請確認網路連線後再試一次。您的答案還保留在這一頁，不會遺失。");
   if (miss.length){
@@ -1898,7 +1894,7 @@ function showSubmit(){
     var goBtn = el("button","opt primary",
       "前往第 " + (miss[0] + 1) + " 題補答"); goBtn.type = "button";
     goBtn.onclick = function(){
-      fillingMissing = true; qIndex = miss[0]; showQuestion();
+      fillingMissing = true; goToMissing(miss[0]);
     };
     opts.appendChild(goBtn);
     var blocked = el("button","opt","送出問卷（尚有 " + miss.length + " 題未答）");
@@ -1907,21 +1903,19 @@ function showSubmit(){
   } else {
     body.appendChild(el("p", null,
       "您已完成全部 " + TOTAL_Q + " 題，感謝您的填答！" +
-      "送出前可捲回任一題點選其他選項修改答案，或按「回上一題修改」逐題檢查。" +
+      "送出前可捲回任一題點選其他選項修改答案。" +
       "送出後，答案會彙整到研究者的 Google 表單。"));
     var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
     p.appendChild(el("span","code-chip", uuid)); body.appendChild(p);
     var submitBtn = el("button","opt primary","送出問卷"); submitBtn.type = "button";
+    submitBtn.disabled = submitting || submitted;
     submitBtn.onclick = function(){ doSubmit(submitBtn, hint, body); };
     opts.appendChild(submitBtn);
   }
-  var backModify = el("button","opt ghost","← 回上一題修改"); backModify.type = "button";
-  backModify.onclick = goBack;
-  opts.appendChild(backModify);
   body.appendChild(opts); body.appendChild(hint);
-  scrollDown();
 }
 function doSubmit(btn, hint, body){
+  if (submitting || submitted) return; /* 連點只送一次 */
   var miss = missingIndices();
   if (miss.length){
     hint.textContent = "尚有 " + miss.length + " 題未作答（" +
@@ -1930,6 +1924,7 @@ function doSubmit(btn, hint, body){
     hint.style.display = "block"; scrollDown();
     return;
   }
+  submitting = true;
   btn.disabled = true; btn.textContent = "送出中…"; hint.style.display = "none";
   var params = new URLSearchParams();
   params.append("entry." + CONFIG.consentEntry, "我同意參與本研究");
@@ -1946,8 +1941,8 @@ function doSubmit(btn, hint, body){
   params.append("fvv", "1");
 
   var finish = function(){
-    submitted = true; backBtn.style.display = "none";
-    col.querySelectorAll(".options .opt, .scale button, .q-nav button")
+    submitted = true;
+    col.querySelectorAll(".options .opt, .scale button")
       .forEach(function(b){ b.disabled = true; });
     btn.closest(".options").remove();
     userMsg("送出問卷");
@@ -1965,11 +1960,6 @@ function doSubmit(btn, hint, body){
     if (ty.text) tBody.appendChild(el("p", null, ty.text));
     var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
     p.appendChild(el("span","code-chip", uuid)); tBody.appendChild(p);
-    if (AUTOTEST && autotestSentAt){
-      tBody.appendChild(el("p", null, "autotest 送出時間：" +
-        autotestSentAt.toLocaleString("zh-TW", { timeZone:"Asia/Taipei", hour12:false }) +
-        "（Asia/Taipei）/ " + autotestSentAt.toISOString()));
-    }
     card.appendChild(tBody);
     col.appendChild(card);
     setComposer(false, "填答完成，感謝您");
@@ -1977,10 +1967,10 @@ function doSubmit(btn, hint, body){
     scrollDown();
   };
   if (PREVIEW){ setTimeout(finish, 600); return; }
-  if (AUTOTEST) autotestSentAt = new Date();
   fetch(CONFIG.formResponseUrl, { method:"POST", mode:"no-cors", body:params })
     .then(finish)
     .catch(function(){
+      submitting = false;
       btn.disabled = false; btn.textContent = "重新送出";
       hint.style.display = "block"; scrollDown();
     });
@@ -2003,86 +1993,7 @@ input.addEventListener("keydown", function(e){
 
 showIntro();
 
-/* ---------- autotest 驅動（僅 ?autotest=1） ----------
-   自動同意 → 基本篩選單選第一選項 → 情境說明按開始體驗 → 快速走完情境 →
-   點開「關於這則廣告」與查看方案各一次（期望點擊欄位送出「是/是」）→ 選方案 A →
-   量表全選 3、基礎資訊（含職業）單選第一選項「學生」 → 真的送出
-   （代碼 TEST-20261222-DELETE-ME） */
-if (AUTOTEST){
-  var autoActedQ = -1, autoSubmitClicked = false;
-  var autoTimer = setInterval(function(){
-    if (submitted){ clearInterval(autoTimer); return; }
-    if (stage === "intro"){
-      var coverStart = col.querySelector(".cover-start:not([disabled])");
-      if (coverStart){ coverStart.click(); return; }
-      var agree = col.querySelector(".consent-agree");
-      if (agree) agree.click();
-      else {
-        var consentNext = col.querySelector(".consent-next");
-        if (consentNext) consentNext.click();
-      }
-    } else if (stage === "guide"){
-      var guideStart = col.querySelector(".guide-start:not([disabled])");
-      if (guideStart) guideStart.click();
-    } else if (stage === "scenario"){
-      if (!sendBtn.disabled) sendBtn.click();
-    } else if (stage === "plan"){
-      if (!adInfoClicked){
-        var infoBtn = col.querySelector(".ad-info-btn");
-        if (infoBtn) infoBtn.click();
-      } else if (aboutOverlay && aboutOverlay.classList.contains("open")){
-        aboutOverlay.querySelector(".about-close").click();
-      } else if (!adDetailClicked){
-        var ctaBtn = col.querySelector(".ad-cta");
-        if (ctaBtn) ctaBtn.click();
-      } else if (adModalOverlay && adModalOverlay.classList.contains("open")){
-        var modalClose = adModalOverlay.querySelector(".ad-modal-close");
-        if (modalClose) modalClose.click();
-      } else if (col.querySelector(".ad-ack")){
-        col.querySelector(".ad-ack").click();
-      }
-      else if (!chosenPlan){
-        var firstPlan = col.querySelector(".plan");
-        if (firstPlan) firstPlan.click();
-      } else {
-        var confirmBtns = col.querySelectorAll(".options .opt.primary");
-        var confirm = confirmBtns[confirmBtns.length - 1];
-        if (confirm && confirm.style.display !== "none") confirm.click();
-      }
-    } else if (stage === "quiz" || stage === "text"){
-      if (autoActedQ === qIndex) return;
-      var q = flat[qIndex].q;
-      if (q.type === "scale"){
-        var scales = col.querySelectorAll(".scale");
-        var scale = scales[scales.length - 1];
-        if (!scale) return;
-        var btn3 = scale.querySelectorAll("button")[2];
-        if (!btn3 || btn3.disabled) return;
-        autoActedQ = qIndex; btn3.click();
-      } else if (q.type === "choice"){
-        var optGroups = col.querySelectorAll(".options");
-        var opts = optGroups[optGroups.length - 1];
-        if (!opts) return;
-        var first = opts.querySelector(".opt");
-        if (!first || first.disabled) return;
-        autoActedQ = qIndex; first.click();
-      } else {
-        autoActedQ = qIndex;
-        input.value = "TEST-DELETE-ME";
-        sendBtn.disabled = false;
-        sendBtn.click();
-      }
-    } else if (stage === "submit"){
-      if (autoSubmitClicked) return;
-      var submitBtns = col.querySelectorAll(".options .opt.primary");
-      var submitBtn = submitBtns[submitBtns.length - 1];
-      if (submitBtn && !submitBtn.disabled){
-        autoSubmitClicked = true;
-        submitBtn.click();
-      }
-    }
-  }, 120);
-}
+
 </script>
 </body>
 </html>
