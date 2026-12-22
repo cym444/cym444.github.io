@@ -373,7 +373,7 @@
    ============================================================ */
 var CONFIG = {
  "formTitle": "CHATGPT 廣告之知覺屬性對消費者廣告行為之影響-前測問卷",
- "description": "📝填答說明\n本問卷共計11個區段，預計填答時間：約需8分鐘\n題目答案沒有對錯之分，請依您的真實經驗與感受作答\n\n廣告經驗與感受：了解您對 ChatGPT廣告的整體感受與經驗\n情境互動：透過模擬對話，了解 GPT 廣告的呈現情境\n廣告行為：了解您對於廣告的後續消費者行為\n基礎資訊：了解填答者基礎資訊\n\n📝自願參與及權益保障\n1. 本問卷採匿名方式進行，不會蒐集您的姓名、電子郵件或任何可辨識個人身分的資料。\n2. 填答內容僅供本學術研究使用，結果僅以整體統計方式呈現，不單獨揭露任何個人的作答內容。\n3. 本研究無已知風險，若您對問卷內容感到不適，可隨時停止填答。\n4. 系統會記錄您是否點開廣告資訊或方案詳情，僅供學術分析使用。\n\n📝聯絡資訊與同意確認\n若您對本研究有任何疑問，歡迎與研究者聯繫！\n\n國立臺灣科技大學 MBA碩士班\n指導教授：欒斌 博士\n研究學生：黎芝穎\n聯絡資訊：pcm755@gmail.com\n\n衷心感謝您的協助與寶貴意見！\n敬祝 平安順心",
+ "description": "研究介紹與填答資格\n親愛的填答者您好：\n我是國立臺灣科技大學MBA碩士班的研究生黎芝穎，目前正在欒斌教授的指導下進行碩士論文研究。\n本研究旨在了解消費者與生成式 AI 工具（CHAT GPT）互動後，對其推薦廣告的感知、信任、隱私顧慮及後續行為意圖。\n懇請您撥冗協助填寫本問卷。\n【填答資格】\n本問卷適用於「三個月內曾經使用過CHATGPT」之使用者，第一部分將先了解您的使用經驗。\n\n📝填答說明\n本問卷共計11個區段，預計填答時間：約需8分鐘\n題目答案沒有對錯之分，請依您的真實經驗與感受作答\n\n廣告經驗與感受：了解您對 ChatGPT廣告的整體感受與經驗\n情境互動：透過模擬對話，了解 GPT 廣告的呈現情境\n廣告行為：了解您對於廣告的後續消費者行為\n基礎資訊：了解填答者基礎資訊\n\n📝自願參與及權益保障\n1. 本問卷採匿名方式進行，不會蒐集您的姓名、電子郵件或任何可辨識個人身分的資料。\n2. 填答內容僅供本學術研究使用，結果僅以整體統計方式呈現，不單獨揭露任何個人的作答內容。\n3. 本研究無已知風險，若您對問卷內容感到不適，可隨時停止填答。\n4. 系統會記錄您是否點開廣告資訊或方案詳情，僅供學術分析使用。\n\n📝聯絡資訊與同意確認\n若您對本研究有任何疑問，歡迎與研究者聯繫！\n\n國立臺灣科技大學 MBA碩士班\n指導教授：欒斌 博士\n研究學生：黎芝穎\n聯絡資訊：pcm755@gmail.com\n\n衷心感謝您的協助與寶貴意見！\n敬祝 平安順心",
  "formResponseUrl": "https://docs.google.com/forms/d/e/1FAIpQLSfijmAFEM1pjRr4sVlePwfKujAlCOXm7Q5bCQUj4oBSGNtKSA/formResponse",
  "responderUri": "https://docs.google.com/forms/d/e/1FAIpQLSfijmAFEM1pjRr4sVlePwfKujAlCOXm7Q5bCQUj4oBSGNtKSA/viewform",
  "consentEntry": 278294134,
@@ -1088,7 +1088,7 @@ function showCover(onStart){
     text.appendChild(meta);
   }
   if (onStart){
-    var start = el("button","cover-start","開始閱讀填答說明 →");
+    var start = el("button","cover-start","開始閱讀參與說明 →");
     start.type = "button";
     start.onclick = function(){ start.disabled = true; onStart(); };
     text.appendChild(start);
@@ -1281,17 +1281,17 @@ function buildAdCard(){
   return card;
 }
 
-/* ---------- 1. 填答說明（分頁卡片，一頁一屏、不用捲動） ----------
-   說明文字只維護 CONFIG.description 一份，依 📝 標題拆成三頁呈現：
-   填答說明 → 自願參與及權益保障 → 聯絡資訊與同意確認；
-   最後一頁才出現同意／不同意按鈕。 */
+/* ---------- 1. 參與說明（分頁卡片，一頁一屏、不用捲動） ----------
+   說明文字只維護 CONFIG.description 一份，依標題拆成四頁呈現：
+   研究介紹與填答資格 → 📝填答說明 → 📝自願參與及權益保障 →
+   📝聯絡資訊與同意確認；最後一頁才出現同意／不同意按鈕。 */
 function consentPages(){
   var lines = CONFIG.description.split("\n")
     .map(function(line){ return line.trim(); })
     .filter(function(line){ return line; });
   var pages = [], current = null;
   lines.forEach(function(line){
-    if (line.indexOf("📝") === 0){
+    if (line === "研究介紹與填答資格" || line.indexOf("📝") === 0){
       current = { title: line, lines: [] };
       pages.push(current);
     } else if (current){
@@ -1316,11 +1316,11 @@ function showIntro(){
       card.focus({ preventScroll: true });
     });
   });
-  introSep = stageSep("階段一 · 填答說明");
+  introSep = stageSep("階段一 · 參與說明");
   introSep.style.display = "none";
   var pages = consentPages();
   card = el("section","consent-card");
-  card.setAttribute("aria-label","填答說明");
+  card.setAttribute("aria-label","參與說明");
   card.tabIndex = -1;
   card.style.display = "none";
   col.appendChild(card);
@@ -1340,7 +1340,8 @@ function showIntro(){
 
     var body = el("div","consent-body");
     page.lines.forEach(function(line){
-      body.appendChild(el("p", "", line));
+      var cls = line.indexOf("【") === 0 ? "consent-heading" : "";
+      body.appendChild(el("p", cls, line));
     });
     card.appendChild(body);
 
@@ -1385,7 +1386,7 @@ function showIntro(){
       card.appendChild(disagree);
     }
 
-    progress(0, "填答說明 " + (i + 1) + " / " + pages.length + " 頁");
+    progress(0, "參與說明 " + (i + 1) + " / " + pages.length + " 頁");
     if (alignTop){
       /* 換頁時把卡片頂端對齊可視區，這一頁不用再捲動就看得完 */
       card.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
