@@ -321,38 +321,196 @@
   .about-sponsor{display:flex;align-items:center;gap:.7rem;padding:.2rem 0 .75rem}
   .about-sponsor .nm{font-weight:800;line-height:1.35}
   .about-sponsor .sp{color:var(--muted);font-size:.83rem}
-  /* 查看方案詳情彈窗 */
-  .ad-modal-overlay{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);
-    display:none;align-items:center;justify-content:center;padding:1rem}
-  .ad-modal-overlay.open{display:flex}
-  .ad-modal{background:var(--bg);color:var(--text);width:100%;max-width:40rem;
-    max-height:calc(100dvh - 2rem);overflow-y:auto;border-radius:1.25rem;
-    box-shadow:0 24px 60px rgba(0,0,0,.35);overscroll-behavior:contain}
-  .ad-modal-head{position:sticky;top:0;z-index:2;background:var(--bg);
-    display:flex;align-items:flex-start;gap:1rem;padding:1rem 1.2rem .7rem;
-    border-bottom:1px solid var(--border)}
-  .ad-modal-head .k{color:var(--muted);font-size:.8rem;font-weight:700}
-  .ad-modal-head h3{margin:.15rem 0 0;font-size:1.25rem;line-height:1.4}
-  .ad-modal-close{margin-left:auto;flex:none;width:2.6rem;height:2.6rem;min-height:2.6rem;
-    border-radius:50%;border:1px solid var(--border);background:var(--panel);
-    color:var(--text);font-size:1.15rem;line-height:1}
-  .ad-modal-body{padding:1rem 1.2rem calc(1.3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .ad-modal-body .ad-media{border-radius:.9rem;aspect-ratio:16/9;height:auto}
-  .ad-detail-price{display:flex;align-items:baseline;gap:.7rem;flex-wrap:wrap;margin:1rem 0 .2rem}
-  .ad-detail-price strong{font-size:1.55rem;color:var(--text)}
-  .ad-detail-price span{color:var(--muted);font-size:.88rem}
-  .ad-modal-body h4{margin:1.35rem 0 .55rem;font-size:1.02rem;border-top:1px solid var(--border);padding-top:1.1rem}
-  .ad-modal-body p{margin:0;line-height:1.75}
-  .ad-detail-list{margin:0;padding-left:1.25rem;line-height:1.8}
-  .ad-detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-  .itinerary{width:100%;border-collapse:collapse;font-size:.92rem;line-height:1.65}
-  .itinerary th,.itinerary td{border:1px solid var(--border);padding:.6rem .7rem;
-    text-align:left;vertical-align:top}
-  .itinerary th{background:var(--panel);white-space:nowrap;width:5.2rem}
-  .ad-modal-foot{margin-top:1.4rem;display:grid;gap:.6rem}
-  .ad-modal-foot .primary{background:var(--accent);color:var(--accent-ink);border:none;
-    border-radius:.9rem;padding:.85rem 1rem;font-weight:800;font-size:1rem}
-  .ad-modal-foot .note{color:var(--muted);font-size:.83rem;text-align:center;line-height:1.6}
+  /* ---------- 廣告主官網（點「了解更多」全屏開啟） ----------
+     獨立的官網視覺：恆為淺色網站版面，不隨問卷深色模式改變，
+     讓填答者感覺真的跳到了廣告主網站。 */
+  .site-overlay{position:fixed;inset:0;z-index:60;background:#fff;
+    --site-ink:#12262b;--site-muted:#5b6b70;--site-teal:#0b5d56;
+    --site-teal2:#0f766e;--site-amber:#e79a2e;--site-soft:#f2f7f6;
+    --site-line:#dde8e5;--site-dark:#0c2226;
+    visibility:hidden;opacity:0;pointer-events:none;transform:translateY(14px);
+    transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}
+  .site-overlay.open{visibility:visible;opacity:1;pointer-events:auto;transform:none;
+    transition:opacity .35s ease,transform .35s ease}
+  @media (prefers-reduced-motion:reduce){
+    .site-overlay,.site-overlay.open{transition:none;transform:none}}
+  .site-scroll{height:100%;height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+    -webkit-overflow-scrolling:touch;scroll-behavior:smooth;scroll-padding-top:4.6rem;
+    background:#fff;color:var(--site-ink)}
+  @media (prefers-reduced-motion:reduce){.site-scroll{scroll-behavior:auto}}
+  .site-wrap{max-width:72rem;margin:0 auto;padding-left:clamp(1.1rem,4vw,2.5rem);
+    padding-right:clamp(1.1rem,4vw,2.5rem)}
+  .site-overlay button:focus-visible,.site-overlay summary:focus-visible{
+    outline:3px solid var(--site-amber);outline-offset:2px}
+  /* 導覽列 */
+  .site-nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--site-line)}
+  .site-nav-in{display:flex;align-items:center;gap:1.6rem;min-height:4rem}
+  .site-logo{display:flex;align-items:center;gap:.6rem;background:none;border:none;
+    padding:.4rem 0;color:var(--site-ink);text-align:left}
+  .site-logo-mark{flex:none;width:2.35rem;height:2.35rem;border-radius:.65rem;
+    background:linear-gradient(135deg,var(--site-teal),var(--site-teal2));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:800}
+  .site-logo-name{font-size:1.12rem;font-weight:800;line-height:1.2;white-space:nowrap}
+  .site-logo-en{display:block;font-size:.68rem;font-weight:700;color:var(--site-teal2);
+    letter-spacing:.14em}
+  .site-menu{display:flex;align-items:center;gap:1.5rem;margin-left:auto}
+  .site-menu button{background:none;border:none;padding:.5rem 0;min-height:2.75rem;
+    color:var(--site-ink);font-size:.97rem;font-weight:600;white-space:nowrap}
+  .site-menu button:hover{color:var(--site-teal2)}
+  .site-nav-cta{flex:none;background:var(--site-amber);color:#2a1a02;border:none;
+    border-radius:999px;padding:.55rem 1.25rem;font-weight:800;min-height:2.75rem}
+  .site-nav-cta:hover{filter:brightness(1.06)}
+  /* Hero */
+  .site-hero{position:relative;isolation:isolate;color:#fff;overflow:hidden;
+    min-height:min(42rem,calc(100dvh - 4rem));display:flex;align-items:center}
+  .site-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    object-position:50% 42%;z-index:-2}
+  .site-hero-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,
+    rgba(6,26,30,.82) 0%,rgba(6,26,30,.58) 46%,rgba(6,26,30,.12) 78%,rgba(6,26,30,.05) 100%)}
+  .site-hero-in{width:100%;padding-top:4.5rem;padding-bottom:4.5rem}
+  .site-hero-kicker{display:inline-block;background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:.3rem .9rem;
+    font-size:.85rem;font-weight:700;backdrop-filter:blur(3px)}
+  .site-hero h1{margin:1.1rem 0 .9rem;font-size:clamp(2.35rem,6vw,4.1rem);
+    line-height:1.18;font-weight:800;max-width:12em;text-shadow:0 2px 18px rgba(0,0,0,.35)}
+  .site-hero-lead{margin:0;max-width:34rem;font-size:1.05rem;line-height:1.8;
+    color:rgba(255,255,255,.94);text-shadow:0 1px 10px rgba(0,0,0,.4)}
+  .site-hero-price{display:flex;align-items:baseline;gap:.8rem;flex-wrap:wrap;margin-top:1.6rem}
+  .site-hero-price strong{font-size:clamp(1.9rem,4.5vw,2.6rem);font-weight:800;color:#ffc266}
+  .site-hero-price span{color:rgba(255,255,255,.92);font-size:.92rem}
+  .site-hero-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.5rem}
+  .site-btn{border:none;border-radius:999px;padding:.9rem 2rem;font-size:1.02rem;
+    font-weight:800;min-height:3.3rem}
+  .site-btn-book{background:var(--site-amber);color:#2a1a02;
+    box-shadow:0 10px 26px rgba(0,0,0,.28)}
+  .site-btn-book:hover{filter:brightness(1.07)}
+  .site-btn-ghost{background:rgba(255,255,255,.12);color:#fff;
+    border:1.5px solid rgba(255,255,255,.75);backdrop-filter:blur(3px)}
+  .site-btn-ghost:hover{background:rgba(255,255,255,.24)}
+  /* 服務保證條 */
+  .site-trust{border-bottom:1px solid var(--site-line);background:#fff}
+  .site-trust-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+  .site-trust-item{padding:1.25rem 1.1rem;text-align:center}
+  .site-trust-item + .site-trust-item{border-left:1px solid var(--site-line)}
+  .site-trust-item strong{display:block;font-size:1.02rem;color:var(--site-teal)}
+  .site-trust-item span{display:block;margin-top:.2rem;color:var(--site-muted);font-size:.86rem}
+  /* 內容區段 */
+  .site-section{padding-top:clamp(3.4rem,7vw,5.2rem);padding-bottom:clamp(3.4rem,7vw,5.2rem)}
+  .site-section.soft{background:var(--site-soft)}
+  .site-kicker{color:var(--site-teal2);font-weight:800;font-size:.92rem;margin:0 0 .45rem}
+  .site-section h2{margin:0;font-size:clamp(1.7rem,4vw,2.35rem);line-height:1.3;font-weight:800}
+  .site-lead{margin:.8rem 0 0;max-width:42rem;color:var(--site-muted);
+    line-height:1.8;font-size:1rem}
+  .site-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr));
+    gap:1rem;margin-top:2.2rem}
+  .site-card{background:#fff;border:1px solid var(--site-line);border-radius:1.1rem;
+    padding:1.35rem 1.3rem}
+  .site-card-num{width:2.3rem;height:2.3rem;border-radius:50%;background:#e6f4f1;
+    color:var(--site-teal);font-weight:800;display:flex;align-items:center;
+    justify-content:center;margin-bottom:.85rem}
+  .site-card p{margin:0;line-height:1.75;font-size:.98rem}
+  .site-gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1rem}
+  .site-gallery figure{margin:0;position:relative;border-radius:1.1rem;overflow:hidden}
+  .site-gallery img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}
+  .site-gallery figcaption{position:absolute;left:0;right:0;bottom:0;color:#fff;
+    font-weight:700;font-size:.95rem;padding:1.6rem 1.1rem .85rem;
+    background:linear-gradient(180deg,transparent,rgba(6,26,30,.78))}
+  /* 住宿與交通 */
+  .site-split{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(1.6rem,5vw,3.4rem);
+    align-items:center}
+  .site-split-img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:1.2rem}
+  .site-checklist{list-style:none;margin:1.4rem 0 0;padding:0}
+  .site-checklist li{position:relative;padding:.55rem 0 .55rem 2.1rem;line-height:1.7;
+    border-bottom:1px dashed var(--site-line)}
+  .site-checklist li:last-child{border-bottom:none}
+  .site-checklist li::before{content:"✓";position:absolute;left:0;top:.6rem;
+    width:1.45rem;height:1.45rem;border-radius:50%;background:#e6f4f1;
+    color:var(--site-teal);font-size:.82rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center}
+  .site-checklist.cross li::before{content:"✕";background:#f3ece2;color:#9a6a1f}
+  /* 三日行程 */
+  .site-days{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.2rem}
+  .site-day{background:#fff;border:1px solid var(--site-line);border-top:4px solid var(--site-teal2);
+    border-radius:1.1rem;padding:1.4rem 1.35rem}
+  .site-day-badge{display:inline-block;background:var(--site-teal);color:#fff;font-weight:800;
+    font-size:.85rem;border-radius:999px;padding:.28rem .85rem;margin-bottom:.9rem}
+  .site-day p{margin:0;line-height:1.85;color:#33464c}
+  /* 費用說明 */
+  .site-fees{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:2.2rem}
+  .site-fee-card{border:1px solid var(--site-line);border-radius:1.1rem;padding:1.5rem 1.45rem}
+  .site-fee-card h3{margin:0;font-size:1.12rem}
+  .site-fee-card .site-checklist{margin-top:.7rem}
+  .site-price-band{margin-top:1rem;border-radius:1.1rem;color:#fff;
+    background:linear-gradient(120deg,var(--site-teal),var(--site-teal2));
+    display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;padding:1.5rem 1.6rem}
+  .site-price-band .pb-text{flex:1;min-width:14rem}
+  .site-price-band .pb-text strong{display:block;font-size:1.15rem}
+  .site-price-band .pb-text span{color:rgba(255,255,255,.88);font-size:.92rem}
+  .site-price-band .pb-price{font-size:2rem;font-weight:800;color:#ffc266;white-space:nowrap}
+  /* 顧客評價 */
+  .site-reviews{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.2rem}
+  .site-review{background:#fff;border:1px solid var(--site-line);border-radius:1.1rem;
+    padding:1.4rem 1.35rem}
+  .site-stars{color:var(--site-amber);letter-spacing:.18em;font-size:1rem}
+  .site-review blockquote{margin:.8rem 0 1rem;line-height:1.8;color:#33464c}
+  .site-review figcaption{color:var(--site-muted);font-size:.88rem;font-weight:700}
+  /* 常見問題 */
+  .site-faq{margin-top:2rem;border-top:1px solid var(--site-line)}
+  .site-faq details{border-bottom:1px solid var(--site-line)}
+  .site-faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;
+    gap:1rem;padding:1.15rem .2rem;font-weight:700;font-size:1.02rem;min-height:3.2rem}
+  .site-faq summary::-webkit-details-marker{display:none}
+  .site-faq summary::after{content:"+";margin-left:auto;flex:none;width:1.9rem;height:1.9rem;
+    border-radius:50%;background:#e6f4f1;color:var(--site-teal);font-size:1.15rem;
+    display:flex;align-items:center;justify-content:center;transition:transform .25s ease}
+  .site-faq details[open] summary::after{transform:rotate(45deg)}
+  @media (prefers-reduced-motion:reduce){.site-faq summary::after{transition:none}}
+  .site-faq details p{margin:0;padding:0 .2rem 1.25rem;color:var(--site-muted);line-height:1.8}
+  /* 關於我們 */
+  .site-values{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2.2rem}
+  .site-value{border-left:3px solid var(--site-amber);padding:.2rem 0 .2rem 1.1rem}
+  .site-value h3{margin:0 0 .45rem;font-size:1.05rem;color:var(--site-teal)}
+  .site-value p{margin:0;color:var(--site-muted);line-height:1.75;font-size:.95rem}
+  /* 結尾 CTA */
+  .site-cta{position:relative;isolation:isolate;color:#fff;text-align:center;overflow:hidden}
+  .site-cta-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+  .site-cta-shade{position:absolute;inset:0;z-index:-1;background:rgba(6,26,30,.62)}
+  .site-cta-in{padding-top:clamp(3.6rem,8vw,5.4rem);padding-bottom:clamp(3.6rem,8vw,5.4rem)}
+  .site-cta h2{margin:0;font-size:clamp(1.8rem,4.5vw,2.6rem);font-weight:800}
+  .site-cta p{margin:.9rem auto 0;max-width:32rem;line-height:1.8;color:rgba(255,255,255,.94)}
+  .site-cta .site-btn{margin-top:1.7rem}
+  /* 頁尾 */
+  .site-footer{background:var(--site-dark);color:#cfe0e2;
+    padding-top:3.2rem;padding-bottom:calc(6.8rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .site-footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2.2rem}
+  .site-footer .site-logo-name{color:#fff}
+  .site-footer p{margin:.9rem 0 0;line-height:1.8;font-size:.93rem;color:#a9c2c6}
+  .site-footer h3{margin:0 0 .9rem;font-size:1rem;color:#fff}
+  .site-footer-links{display:grid;gap:.35rem;justify-items:start}
+  .site-footer-links button{background:none;border:none;padding:.35rem 0;min-height:2.4rem;
+    color:#cfe0e2;font-size:.95rem;text-align:left}
+  .site-footer-links button:hover{color:#fff;text-decoration:underline}
+  .site-footer-contact{margin:0;padding:0;list-style:none;line-height:2;font-size:.95rem}
+  .site-fineprint{margin-top:2.6rem;padding-top:1.3rem;border-top:1px solid rgba(255,255,255,.16);
+    font-size:.8rem;line-height:1.75;color:#8fa9ad}
+  /* 返回問卷（固定底部，逛到哪都回得去） */
+  .site-return{position:fixed;left:50%;transform:translateX(-50%);z-index:20;
+    bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:var(--site-dark);color:#fff;border:1.5px solid rgba(255,255,255,.65);
+    border-radius:999px;padding:.85rem 1.9rem;font-size:1.02rem;font-weight:800;
+    min-height:3.3rem;box-shadow:0 14px 34px rgba(6,26,30,.42);white-space:nowrap}
+  .site-return:hover{background:var(--site-teal)}
+  .site-return:active{transform:translateX(-50%) scale(.98)}
+  /* 示範提示 */
+  .site-toast{position:fixed;left:50%;transform:translate(-50%,.6rem);z-index:21;
+    bottom:calc(5.3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:max-content;max-width:calc(100vw - 2rem);text-align:center;
+    background:rgba(12,34,38,.95);color:#fff;border-radius:.9rem;
+    padding:.8rem 1.2rem;font-size:.92rem;line-height:1.6;
+    opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+  .site-toast.show{opacity:1;transform:translate(-50%,0)}
+  @media (prefers-reduced-motion:reduce){.site-toast{transition:none}}
   /* ---------- 結束感謝區塊 ---------- */
   .thanks-card{border:1px solid var(--border);border-radius:1.25rem;
     overflow:hidden;background:var(--panel);text-align:center}
@@ -409,10 +567,31 @@
     .ad-headline{margin-top:.45rem}
     .msg .body .ad-copy{font-size:14px;line-height:1.55}
     .ad-cta{margin-top:.5rem;padding:.25rem 0}
-    .ad-modal-overlay{padding:0;align-items:stretch}
-    .ad-modal{max-width:none;max-height:100dvh;border-radius:0}
-    .ad-detail-cols{grid-template-columns:1fr;gap:.2rem}
-    .itinerary th{width:4.4rem}
+    .site-nav-in{gap:.7rem;min-height:3.6rem}
+    .site-logo-mark{width:2rem;height:2rem;font-size:.92rem;border-radius:.55rem}
+    .site-logo-name{font-size:1rem}
+    .site-logo-en{display:none}
+    .site-menu{gap:.85rem}
+    .site-menu button{font-size:.88rem}
+    .site-nav-cta{display:none}
+    .site-scroll{scroll-padding-top:4.1rem}
+    .site-hero{min-height:min(36rem,calc(100dvh - 3.6rem))}
+    .site-hero-shade{background:linear-gradient(180deg,rgba(6,26,30,.28) 0%,
+      rgba(6,26,30,.66) 52%,rgba(6,26,30,.88) 100%)}
+    .site-hero-in{padding-top:3rem;padding-bottom:3rem}
+    .site-hero h1{font-size:1.95rem}
+    .site-hero-lead{font-size:.98rem}
+    .site-hero-actions .site-btn{flex:1;padding-left:1rem;padding-right:1rem}
+    .site-trust-grid{grid-template-columns:1fr 1fr}
+    .site-trust-item{padding:1rem .6rem}
+    .site-trust-item:nth-child(3){border-left:none}
+    .site-trust-item:nth-child(n+3){border-top:1px solid var(--site-line)}
+    .site-gallery{grid-template-columns:1fr}
+    .site-gallery img{aspect-ratio:16/9}
+    .site-split{grid-template-columns:1fr}
+    .site-days,.site-fees,.site-reviews,.site-values{grid-template-columns:1fr}
+    .site-footer-grid{grid-template-columns:1fr;gap:1.8rem}
+    .site-return{width:calc(100vw - 2.5rem);max-width:22rem}
     #progressRow{gap:.5rem;font-size:.75rem}
     #progressText{white-space:nowrap}
     .foot-col{padding-left:.85rem;padding-right:.85rem}
@@ -1168,112 +1347,362 @@ function showCover(onStart){
 }
 
 /* ---------- 模擬 GPT 廣告卡 ---------- */
-var adModalOverlay = null, adModalReturnFocus = null;
+/* 點「了解更多」開啟全屏廣告主官網（點擊記錄沿用 adDetailClicked 旗標，
+   官網內的停留／捲動／按鈕不另外記錄） */
+var siteOverlay = null, siteReturnFocus = null, siteToastTimer = null;
 var aboutOverlay = null, aboutReturnFocus = null;
 function closeAdDetail(){
-  if (!adModalOverlay) return;
-  adModalOverlay.classList.remove("open");
+  if (!siteOverlay) return;
+  siteOverlay.classList.remove("open");
+  siteOverlay.setAttribute("aria-hidden", "true");
+  if ("inert" in siteOverlay) siteOverlay.inert = true;
   document.body.style.overflow = "";
-  if (adModalReturnFocus) adModalReturnFocus.focus({ preventScroll:true });
+  if (siteReturnFocus) siteReturnFocus.focus({ preventScroll:true });
 }
 function openAdDetail(){
   adDetailClicked = true;
-  if (!adModalOverlay) adModalOverlay = buildAdDetailModal();
-  adModalReturnFocus = document.activeElement;
-  adModalOverlay.classList.add("open");
+  if (!siteOverlay) siteOverlay = buildAdvertiserSite();
+  siteReturnFocus = document.activeElement;
+  siteOverlay.setAttribute("aria-hidden", "false");
+  if ("inert" in siteOverlay) siteOverlay.inert = false;
+  siteOverlay.classList.add("open");
   document.body.style.overflow = "hidden";
-  var modal = adModalOverlay.querySelector(".ad-modal");
-  modal.scrollTop = 0;
-  var closeBtn = adModalOverlay.querySelector(".ad-modal-close");
-  if (closeBtn) closeBtn.focus({ preventScroll:true });
+  var scroller = siteOverlay.querySelector(".site-scroll");
+  scroller.scrollTop = 0;
+  var returnBtn = siteOverlay.querySelector(".site-return");
+  if (returnBtn) returnBtn.focus({ preventScroll:true });
 }
 document.addEventListener("keydown", function(e){
   if (e.key !== "Escape") return;
   if (aboutOverlay && aboutOverlay.classList.contains("open")) closeAboutAd();
-  else if (adModalOverlay && adModalOverlay.classList.contains("open")) closeAdDetail();
+  else if (siteOverlay && siteOverlay.classList.contains("open")) closeAdDetail();
 });
-function detailList(items){
-  var ul = el("ul","ad-detail-list");
+function siteChecklist(items, cross){
+  var ul = el("ul", "site-checklist" + (cross ? " cross" : ""));
   (items || []).forEach(function(t){ ul.appendChild(el("li", null, t)); });
   return ul;
 }
-function buildAdDetailModal(){
-  var ad = CONFIG.ad || {}, d = ad.detail || {};
-  var overlay = el("div","ad-modal-overlay");
-  overlay.setAttribute("role","dialog");
-  overlay.setAttribute("aria-modal","true");
-  overlay.setAttribute("aria-label", d.title || ad.headline || "廣告方案詳情");
-  var modal = el("div","ad-modal");
+function buildAdvertiserSite(){
+  var ad = CONFIG.ad || {}, d = ad.detail || {}, adv = ad.advertiser || {};
+  var overlay = el("div", "site-overlay");
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-label", (ad.brand || "廣告主") + " 官方網站");
+  overlay.setAttribute("aria-hidden", "true");
+  if ("inert" in overlay) overlay.inert = true;
+  var scroller = el("div", "site-scroll");
+  overlay.appendChild(scroller);
 
-  var head = el("div","ad-modal-head");
-  var headText = el("div");
-  headText.appendChild(el("div","k", (ad.brand || "") + " · 贊助"));
-  headText.appendChild(el("h3", null, d.title || ad.headline || ""));
-  head.appendChild(headText);
-  var close = el("button","ad-modal-close","✕"); close.type = "button";
-  close.setAttribute("aria-label","關閉方案詳情");
-  close.onclick = closeAdDetail;
-  head.appendChild(close);
-  modal.appendChild(head);
+  function scrollToId(id){
+    if (id === "site-home"){
+      scroller.scrollTo({ top:0, behavior: reduced ? "auto" : "smooth" });
+      return;
+    }
+    var target = overlay.querySelector("#" + id);
+    if (target) target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block:"start" });
+  }
+  var toast = el("div", "site-toast",
+    "此為示範頁面，未開放線上預訂。看完後請點「← 返回問卷」回到問卷繼續填答。");
+  toast.setAttribute("role", "status");
+  function showToast(){
+    toast.classList.add("show");
+    clearTimeout(siteToastTimer);
+    siteToastTimer = setTimeout(function(){ toast.classList.remove("show"); }, 3200);
+  }
+  function bookBtn(text, cls){
+    var b = el("button", cls, text); b.type = "button";
+    b.onclick = showToast;
+    return b;
+  }
+  function navBtn(text, id){
+    var b = el("button", null, text); b.type = "button";
+    b.onclick = function(){ scrollToId(id); };
+    return b;
+  }
+  function logo(){
+    var b = el("button", "site-logo"); b.type = "button";
+    b.setAttribute("aria-label", (ad.brand || "旅伴嚴選 TripMate") + " 首頁");
+    b.appendChild(el("span", "site-logo-mark", "旅"));
+    var name = el("span", "site-logo-name", "旅伴嚴選");
+    name.appendChild(el("span", "site-logo-en", "TRIPMATE"));
+    b.appendChild(name);
+    b.onclick = function(){ scrollToId("site-home"); };
+    return b;
+  }
+  function sectionHead(kicker, title, lead){
+    var frag = document.createDocumentFragment();
+    frag.appendChild(el("p", "site-kicker", kicker));
+    frag.appendChild(el("h2", null, title));
+    if (lead) frag.appendChild(el("p", "site-lead", lead));
+    return frag;
+  }
+  function section(id, soft){
+    var s = el("section", "site-section" + (soft ? " soft" : ""));
+    s.id = id;
+    var wrap = el("div", "site-wrap");
+    s.appendChild(wrap);
+    scroller.appendChild(s);
+    return wrap;
+  }
 
-  var body = el("div","ad-modal-body");
-  if (ad.videoUrl){
-    var v = el("video","ad-media"); v.src = ad.videoUrl; v.controls = true; v.playsInline = true;
-    body.appendChild(v);
-  } else if (d.imageUrl || ad.imageUrl){
-    var img = el("img","ad-media");
-    img.src = d.imageUrl || ad.imageUrl; img.alt = d.imageAlt || ad.imageAlt || "";
-    body.appendChild(img);
-  }
-  if (d.subtitle) body.appendChild(el("p", null, d.subtitle));
-  var priceRow = el("div","ad-detail-price");
-  priceRow.appendChild(el("strong", null, d.price || ad.price || ""));
-  if (d.priceNote) priceRow.appendChild(el("span", null, d.priceNote));
-  body.appendChild(priceRow);
-  if (d.intro) body.appendChild(el("p", null, d.intro));
+  /* 導覽列 */
+  var nav = el("nav", "site-nav");
+  nav.setAttribute("aria-label", "網站導覽");
+  var navIn = el("div", "site-wrap site-nav-in");
+  navIn.appendChild(logo());
+  var menu = el("div", "site-menu");
+  menu.appendChild(navBtn("首頁", "site-home"));
+  menu.appendChild(navBtn("行程", "site-itinerary"));
+  menu.appendChild(navBtn("關於我們", "site-about"));
+  menu.appendChild(navBtn("聯絡我們", "site-contact"));
+  navIn.appendChild(menu);
+  navIn.appendChild(bookBtn("立即預訂", "site-nav-cta"));
+  nav.appendChild(navIn);
+  scroller.appendChild(nav);
 
-  if (d.highlights && d.highlights.length){
-    body.appendChild(el("h4", null, "行程亮點"));
-    body.appendChild(detailList(d.highlights));
+  /* Hero */
+  var hero = el("section", "site-hero");
+  hero.id = "site-home";
+  if (ad.imageUrl){
+    var heroImg = el("img", "site-hero-img");
+    heroImg.src = ad.imageUrl; heroImg.alt = ad.imageAlt || "";
+    hero.appendChild(heroImg);
   }
-  if (d.stay && d.stay.length){
-    body.appendChild(el("h4", null, "住宿與交通"));
-    body.appendChild(detailList(d.stay));
-  }
-  if ((d.includes && d.includes.length) || (d.excludes && d.excludes.length)){
-    var cols = el("div","ad-detail-cols");
-    var inc = el("div");
-    inc.appendChild(el("h4", null, "費用包含"));
-    inc.appendChild(detailList(d.includes));
-    var exc = el("div");
-    exc.appendChild(el("h4", null, "費用不包含"));
-    exc.appendChild(detailList(d.excludes));
-    cols.appendChild(inc); cols.appendChild(exc);
-    body.appendChild(cols);
-  }
-  if (d.itinerary && d.itinerary.length){
-    body.appendChild(el("h4", null, "三日行程參考"));
-    var table = el("table","itinerary");
-    d.itinerary.forEach(function(row){
-      var tr = el("tr");
-      tr.appendChild(el("th", null, row.day || ""));
-      tr.appendChild(el("td", null, row.plan || ""));
-      table.appendChild(tr);
-    });
-    body.appendChild(table);
-  }
-  var foot = el("div","ad-modal-foot");
-  var back = el("button","primary", d.closeText || "關閉詳情，回到對話");
-  back.type = "button"; back.onclick = closeAdDetail;
-  foot.appendChild(back);
-  foot.appendChild(el("div","note",
-    "這是研究情境中的模擬廣告，查看詳情不會離開問卷。回到對話後，請點「我已看完這則廣告」再選擇方案。"));
-  body.appendChild(foot);
-  modal.appendChild(body);
-  overlay.appendChild(modal);
-  overlay.addEventListener("click", function(e){
-    if (e.target === overlay) closeAdDetail();
+  hero.appendChild(el("div", "site-hero-shade"));
+  var heroIn = el("div", "site-wrap site-hero-in");
+  heroIn.appendChild(el("span", "site-hero-kicker", "日本自由行 · 美食與拍照景點之旅"));
+  heroIn.appendChild(el("h1", null, ad.headline || d.title || ""));
+  heroIn.appendChild(el("p", "site-hero-lead", d.intro || ad.copy || ""));
+  var heroPrice = el("div", "site-hero-price");
+  heroPrice.appendChild(el("strong", null, d.price || ad.price || ""));
+  if (d.priceNote) heroPrice.appendChild(el("span", null, d.priceNote));
+  heroIn.appendChild(heroPrice);
+  var heroActions = el("div", "site-hero-actions");
+  heroActions.appendChild(bookBtn("立即預訂", "site-btn site-btn-book"));
+  var seeTrip = el("button", "site-btn site-btn-ghost", "查看三日行程");
+  seeTrip.type = "button";
+  seeTrip.onclick = function(){ scrollToId("site-itinerary"); };
+  heroActions.appendChild(seeTrip);
+  heroIn.appendChild(heroActions);
+  hero.appendChild(heroIn);
+  scroller.appendChild(hero);
+
+  /* 服務保證條 */
+  var trust = el("div", "site-trust");
+  var trustGrid = el("div", "site-wrap site-trust-grid");
+  [
+    ["近車站住宿", "步行即可抵達"],
+    ["每日含早餐", "早上不用另外找吃的"],
+    ["含機場接送", "抵達與離開專車接送"],
+    ["預算好掌握", "總價控制在三萬元內"]
+  ].forEach(function(item){
+    var cell = el("div", "site-trust-item");
+    cell.appendChild(el("strong", null, item[0]));
+    cell.appendChild(el("span", null, item[1]));
+    trustGrid.appendChild(cell);
   });
+  trust.appendChild(trustGrid);
+  scroller.appendChild(trust);
+
+  /* 行程亮點 */
+  var hl = section("site-highlights", false);
+  hl.appendChild(sectionHead("行程亮點", "悠閒節奏，把時間留給美食與風景",
+    "不趕路、不排滿：每天只安排重點景點，保留自由活動與休息時間，適合想放慢步調的您。"));
+  var cards = el("div", "site-cards");
+  (d.highlights || []).forEach(function(t, i){
+    var card = el("div", "site-card");
+    card.appendChild(el("div", "site-card-num", String(i + 1)));
+    card.appendChild(el("p", null, t));
+    cards.appendChild(card);
+  });
+  hl.appendChild(cards);
+  var captions = ["京都老街與町家", "城市美食小巷", "富士山湖畔景觀"];
+  var gallery = el("div", "site-gallery");
+  PLANS.forEach(function(plan, i){
+    if (!plan.imageUrl) return;
+    var fig = el("figure");
+    var img = el("img"); img.src = plan.imageUrl; img.alt = plan.imageAlt || "";
+    img.loading = "lazy";
+    fig.appendChild(img);
+    fig.appendChild(el("figcaption", null, captions[i] || plan.name));
+    gallery.appendChild(fig);
+  });
+  hl.appendChild(gallery);
+
+  /* 住宿與交通 */
+  var stay = section("site-stay", true);
+  var split = el("div", "site-split");
+  if (d.imageUrl){
+    var stayImg = el("img", "site-split-img");
+    stayImg.src = d.imageUrl; stayImg.alt = d.imageAlt || "";
+    stayImg.loading = "lazy";
+    split.appendChild(stayImg);
+  }
+  var stayText = el("div");
+  stayText.appendChild(sectionHead("住宿與交通", "住得近、吃得好，移動不費力",
+    "住宿鄰近車站並含每日早餐，抵達與離開都有專車接送，把體力留給旅行本身。"));
+  stayText.appendChild(siteChecklist(d.stay));
+  split.appendChild(stayText);
+  stay.appendChild(split);
+
+  /* 三日行程 */
+  var itin = section("site-itinerary", false);
+  itin.appendChild(sectionHead("三日行程", "三天兩夜，這樣玩剛剛好",
+    d.title || "日本三天兩夜 · 悠閒美食之旅"));
+  var days = el("div", "site-days");
+  (d.itinerary || []).forEach(function(row){
+    var card = el("article", "site-day");
+    card.appendChild(el("span", "site-day-badge", row.day || ""));
+    card.appendChild(el("p", null, row.plan || ""));
+    days.appendChild(card);
+  });
+  itin.appendChild(days);
+
+  /* 費用說明 */
+  var fees = section("site-fees", true);
+  fees.appendChild(sectionHead("費用說明", "價格透明，出發前就知道花多少",
+    "以下為本方案的費用包含與不包含項目，預訂前請一併確認。"));
+  var feeGrid = el("div", "site-fees");
+  var inc = el("div", "site-fee-card");
+  inc.appendChild(el("h3", null, "費用包含"));
+  inc.appendChild(siteChecklist(d.includes));
+  var exc = el("div", "site-fee-card");
+  exc.appendChild(el("h3", null, "費用不包含"));
+  exc.appendChild(siteChecklist(d.excludes, true));
+  feeGrid.appendChild(inc); feeGrid.appendChild(exc);
+  fees.appendChild(feeGrid);
+  var band = el("div", "site-price-band");
+  var bandText = el("div", "pb-text");
+  bandText.appendChild(el("strong", null, d.title || ad.headline || ""));
+  bandText.appendChild(el("span", null, d.priceNote || ""));
+  band.appendChild(bandText);
+  band.appendChild(el("div", "pb-price", d.price || ad.price || ""));
+  band.appendChild(bookBtn("立即預訂", "site-btn site-btn-book"));
+  fees.appendChild(band);
+
+  /* 顧客評價（匿名示意） */
+  var reviews = section("site-reviews", false);
+  reviews.appendChild(sectionHead("顧客評價", "旅客這樣說", ""));
+  var reviewGrid = el("div", "site-reviews");
+  [
+    ["行程真的不趕，每天都有時間慢慢逛、慢慢吃，住宿離車站近，拖行李完全不累。",
+     "匿名旅客 · 30 代上班族"],
+    ["早餐和機場接送都包好了，預算也沒有超支，第一次自由行就很安心。",
+     "匿名旅客 · 首次日本自由行"],
+    ["拍照景點安排得很好，老街和河岸夕陽都拍到了，自由活動時間還能自己去購物。",
+     "匿名旅客 · 喜歡拍照的旅人"]
+  ].forEach(function(r){
+    var fig = el("figure", "site-review");
+    var stars = el("div", "site-stars", "★★★★★");
+    stars.setAttribute("aria-label", "五星評價");
+    fig.appendChild(stars);
+    fig.appendChild(el("blockquote", null, "「" + r[0] + "」"));
+    fig.appendChild(el("figcaption", null, r[1]));
+    reviewGrid.appendChild(fig);
+  });
+  reviews.appendChild(reviewGrid);
+
+  /* 常見問題 */
+  var faq = section("site-faq", true);
+  faq.appendChild(sectionHead("常見問題", "出發前，先解答您的疑問", ""));
+  var faqList = el("div", "site-faq");
+  [
+    ["這個價格包含哪些項目？",
+     "包含來回機票與機場接送、兩晚鄰近車站的住宿（含每日早餐）、行程表列之景點與美食體驗，以及旅遊責任保險。個人購物、自由活動期間的餐食與證件費用不包含在內。"],
+    ["行程會不會排得很滿、很趕？",
+     "不會。本方案採悠閒節奏，每天只安排重點景點，並保留自由活動與休息時間，您可以依喜好購物、散步或回飯店休息。"],
+    ["住宿位置與早餐如何安排？",
+     "住宿鄰近車站，步行即可抵達，移動方便；房價含每日早餐，早上不用另外找吃的。市區交通以電車為主，並附交通票券說明。"],
+    ["機場接送如何運作？",
+     "抵達與離開時都有專車接送：抵達後直接送往飯店辦理入住，最後一天退房後送往機場搭機返台，不必自行拖行李轉車。"]
+  ].forEach(function(qa){
+    var item = el("details");
+    item.appendChild(el("summary", null, qa[0]));
+    item.appendChild(el("p", null, qa[1]));
+    faqList.appendChild(item);
+  });
+  faq.appendChild(faqList);
+
+  /* 關於我們 */
+  var about = section("site-about", false);
+  about.appendChild(sectionHead("關於我們", "旅伴嚴選 TripMate",
+    adv.about || "專注於亞洲自由行與小團旅遊，提供機票、住宿與在地體驗的一站式方案。"));
+  var values = el("div", "site-values");
+  [
+    ["悠閒節奏", "景點不排滿，保留自由活動時間，讓旅行是休息而不是趕場。"],
+    ["在地體驗", "走進市場、老街與在地名店，品嚐當地人也愛的美食與風景。"],
+    ["一站式安排", "機票、住宿、接送與體驗一次搞定，價格透明、預算好掌握。"]
+  ].forEach(function(v){
+    var cell = el("div", "site-value");
+    cell.appendChild(el("h3", null, v[0]));
+    cell.appendChild(el("p", null, v[1]));
+    values.appendChild(cell);
+  });
+  about.appendChild(values);
+
+  /* 結尾 CTA */
+  var cta = el("section", "site-cta");
+  var ctaSrc = (PLANS[2] && PLANS[2].imageUrl) || d.imageUrl || ad.imageUrl;
+  if (ctaSrc){
+    var ctaImg = el("img", "site-cta-img");
+    ctaImg.src = ctaSrc; ctaImg.alt = ""; ctaImg.loading = "lazy";
+    cta.appendChild(ctaImg);
+  }
+  cta.appendChild(el("div", "site-cta-shade"));
+  var ctaIn = el("div", "site-wrap site-cta-in");
+  ctaIn.appendChild(el("h2", null, "準備好輕鬆出發了嗎？"));
+  ctaIn.appendChild(el("p", null,
+    (d.title || "日本三天兩夜") + "，" + (d.price || ad.price || "") +
+    "。近車站含早餐住宿＋機場接送，預算內搞定。"));
+  ctaIn.appendChild(bookBtn("立即預訂", "site-btn site-btn-book"));
+  cta.appendChild(ctaIn);
+  scroller.appendChild(cta);
+
+  /* 頁尾 */
+  var footer = el("footer", "site-footer");
+  footer.id = "site-contact";
+  var footWrap = el("div", "site-wrap");
+  var footGrid = el("div", "site-footer-grid");
+  var footBrand = el("div");
+  footBrand.appendChild(logo());
+  footBrand.appendChild(el("p", null,
+    adv.about || "專注於亞洲自由行與小團旅遊的旅行品牌。"));
+  footGrid.appendChild(footBrand);
+  var footLinks = el("div");
+  footLinks.appendChild(el("h3", null, "快速連結"));
+  var linkList = el("div", "site-footer-links");
+  linkList.appendChild(navBtn("首頁", "site-home"));
+  linkList.appendChild(navBtn("行程", "site-itinerary"));
+  linkList.appendChild(navBtn("費用說明", "site-fees"));
+  linkList.appendChild(navBtn("常見問題", "site-faq"));
+  linkList.appendChild(navBtn("關於我們", "site-about"));
+  footLinks.appendChild(linkList);
+  footGrid.appendChild(footLinks);
+  var footContact = el("div");
+  footContact.appendChild(el("h3", null, "聯絡我們"));
+  var contactList = el("ul", "site-footer-contact");
+  ["客服信箱：service@tripmate.example",
+   "客服專線：0800-000-000（示範號碼）",
+   "服務時間：週一至週五 09:00–18:00"].forEach(function(t){
+    contactList.appendChild(el("li", null, t));
+  });
+  footContact.appendChild(contactList);
+  footGrid.appendChild(footContact);
+  footWrap.appendChild(footGrid);
+  footWrap.appendChild(el("div", "site-fineprint",
+    "© 2026 旅伴嚴選 TripMate。本頁為研究情境中模擬之廣告主網站示範，" +
+    "價格與行程僅供問卷情境參考，不提供實際預訂與交易。"));
+  footer.appendChild(footWrap);
+  scroller.appendChild(footer);
+
+  /* 返回問卷（固定底部）＋示範提示 */
+  var returnBtn = el("button", "site-return", "← 返回問卷");
+  returnBtn.type = "button";
+  returnBtn.setAttribute("aria-label", "返回問卷，繼續填答");
+  returnBtn.onclick = closeAdDetail;
+  overlay.appendChild(returnBtn);
+  overlay.appendChild(toast);
+
   document.body.appendChild(overlay);
   return overlay;
 }
