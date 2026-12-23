@@ -169,6 +169,17 @@
     box-shadow:0 0 0 2px var(--accent);padding:.55rem .7rem}
   @media (prefers-reduced-motion:reduce){.msg .body{transition:none}}
   .edit-note{color:var(--accent);font-size:.85rem;font-weight:700;margin-top:.55rem}
+  /* 選填建議回饋：題目內嵌文字框，捲回原題即可補填／修改／清除 */
+  .feedback-input{width:100%;margin-top:.85rem;border:1px solid var(--border);
+    border-radius:.9rem;background:var(--bg);color:var(--text);font:inherit;
+    font-size:1rem;line-height:1.65;padding:.75rem .9rem;min-height:7rem;resize:vertical}
+  .feedback-input::placeholder{color:var(--muted)}
+  .feedback-input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .feedback-input:disabled{opacity:.6}
+  .feedback-meta{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;
+    color:var(--muted);font-size:.82rem;margin-top:.4rem}
+  .feedback-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.75rem}
+  .feedback-actions .opt:disabled{opacity:.5;cursor:default}
   .missing-note{color:var(--danger);font-weight:700}
   footer{flex:none;background:var(--bg)}
   .foot-col{max-width:48rem;margin:0 auto;padding:.4rem 1rem calc(.7rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
@@ -1099,7 +1110,7 @@ var CONFIG = {
   },
   {
    "title": "基礎資訊",
-   "description": "",
+   "description": "請填寫基礎資訊；最後一題為選填的建議回饋，不填寫也可以送出。",
    "questions": [
     {
      "t": "請問您的性別為？",
@@ -2215,9 +2226,10 @@ function showQuestion(){
   stage = q.type === "text" ? "text" : "quiz";
   var doneSteps = item.si === 0 ? answeredCount()
     : SCREEN_Q + SCENARIO.length + 1 + (answeredCount() - SCREEN_Q);
-  progress(doneSteps,
-    (fillingMissing ? "補答中 · " : "整體進度 · ") +
-    "已完成 " + answeredCount() + " / " + REQUIRED_Q + " 題");
+  progress(doneSteps, q.required
+    ? (fillingMissing ? "補答中 · " : "整體進度 · ") +
+      "已完成 " + answeredCount() + " / " + REQUIRED_Q + " 題"
+    : "最後一題 · 選填回饋（必填題已完成 " + answeredCount() + " / " + REQUIRED_Q + "）");
 
   var firstOfSection = qIndex === 0 || flat[qIndex - 1].si !== item.si;
   if (firstOfSection){
@@ -2253,16 +2265,59 @@ function showQuestion(){
       opts.appendChild(b);
     });
     body.appendChild(opts);
-  } else { /* text：用底部輸入框作答 */
-    input.value = answers[qIndex] || "";
-    setComposer(true, q.required ? "輸入您的回答後按 ↑ 送出" : "輸入建議或回饋後按 ↑ 送出，或直接按 ↑ 跳過（選填）");
-    input.rows = 3; /* 多行輸入；Shift+Enter 換行，Enter 送出 */
-    if (q.maxLength) input.maxLength = q.maxLength;
-    sendBtn.disabled = q.required && !input.value.trim();
-    input.focus({ preventScroll: true });
+  } else { /* text（選填建議回饋）：題目內嵌文字框作答，
+              捲回原題可補填、修改或清除，不影響必填題進度與送出 */
+    stage = "quiz";
+    setComposer(false, "請在上方填寫建議，或按「跳過，不填寫」");
+    var maxLen = q.maxLength || 2000;
+    var area = el("textarea","feedback-input");
+    area.rows = 4; area.maxLength = maxLen;
+    area.placeholder = "例如：問卷題目是否清楚、廣告情境是否自然，或任何想告訴研究者的想法…";
+    area.setAttribute("aria-label", q.t);
+    area.value = answers[myIndex] || "";
+    body.appendChild(area);
+    var meta = el("div","feedback-meta");
+    meta.appendChild(el("span", null, "選填 · 不填寫也可以送出"));
+    var counter = el("span", null, area.value.length + " / " + maxLen);
+    meta.appendChild(counter);
+    body.appendChild(meta);
+    var actions = el("div","feedback-actions");
+    var saveBtn = el("button","opt primary","送出建議，前往確認送出");
+    saveBtn.type = "button";
+    var skipBtn = el("button","opt ghost","跳過，不填寫");
+    skipBtn.type = "button";
+    actions.appendChild(saveBtn); actions.appendChild(skipBtn);
+    body.appendChild(actions);
+    var syncFeedbackBtns = function(){
+      counter.textContent = area.value.length + " / " + maxLen;
+      saveBtn.disabled = !area.value.trim() || submitted || submitting;
+      skipBtn.disabled = submitted || submitting;
+    };
+    area.addEventListener("input", syncFeedbackBtns);
+    var lockBriefly = function(){ /* 避免前進動畫期間連點造成答案與泡泡不一致 */
+      saveBtn.disabled = true; skipBtn.disabled = true;
+      setTimeout(syncFeedbackBtns, reduced ? 0 : 320);
+    };
+    saveBtn.onclick = function(){
+      var v = area.value.trim().slice(0, maxLen);
+      if (!v) return;
+      area.value = v;
+      answer(v, v, null, myIndex, null, body);
+      saveBtn.textContent = "更新建議回饋";
+      skipBtn.textContent = "清除建議（改為不填）";
+      lockBriefly();
+    };
+    skipBtn.onclick = function(){
+      area.value = "";
+      answer("", "（跳過，未填寫建議）", null, myIndex, null, body);
+      saveBtn.textContent = "送出建議，前往確認送出";
+      skipBtn.textContent = "跳過，不填寫";
+      lockBriefly();
+    };
+    syncFeedbackBtns();
   }
 
-  if (answers[myIndex] != null && answers[myIndex] !== "")
+  if (answers[myIndex] != null && answers[myIndex] !== "" && q.type !== "text")
     body.appendChild(el("div","edit-note",
       "目前答案：" + displayAnswer(myIndex) +
       "。可點選其他選項修改答案。"));
@@ -2347,6 +2402,12 @@ function renderSubmit(body){
       "您已完成全部 " + REQUIRED_Q + " 題，感謝您的填答！" +
       "送出前可捲回任一題點選其他選項修改答案。" +
       "送出後，答案會彙整到研究者的 Google 表單。"));
+    var fbIndex = -1;
+    flat.forEach(function(item, i){ if (item.q.type === "text") fbIndex = i; });
+    if (fbIndex >= 0)
+      body.appendChild(el("p", null, answers[fbIndex]
+        ? "建議回饋（第 " + (fbIndex + 1) + " 題，選填）：已填寫，可捲回該題修改。"
+        : "建議回饋（第 " + (fbIndex + 1) + " 題，選填）：未填寫，可捲回該題補填，不填也能送出。"));
     var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
     p.appendChild(el("span","code-chip", uuid)); body.appendChild(p);
     var submitBtn = el("button","opt primary","送出問卷"); submitBtn.type = "button";
@@ -2387,7 +2448,7 @@ function doSubmit(btn, hint, body){
 
   var finish = function(){
     submitted = true;
-    col.querySelectorAll(".options .opt, .scale button")
+    col.querySelectorAll(".options .opt, .scale button, .feedback-actions .opt, .feedback-input")
       .forEach(function(b){ b.disabled = true; });
     btn.closest(".options").remove();
     userMsg("送出問卷");
