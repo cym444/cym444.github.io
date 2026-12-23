@@ -1144,6 +1144,13 @@ var CONFIG = {
       "待業中",
       "其他"
      ]
+    },
+    {
+     "t": "📝 歡迎留下任何建議或回饋，感謝您撥空填寫此問卷！（選填）",
+     "type": "text",
+     "entry": 1055330443,
+     "required": false,
+     "maxLength": 2000
     }
    ]
   }
@@ -1186,8 +1193,9 @@ CONFIG.sections.forEach(function(s, si){
   s.questions.forEach(function(q){ flat.push({q:q, section:s, si:si}); });
 });
 var TOTAL_Q = flat.length;
+var REQUIRED_Q = flat.filter(function(item){ return item.q.required; }).length; /* 54 必填題；選填回饋不計入進度 */
 var SCREEN_Q = 3; /* 基本篩選題數（情境之前作答，答任何選項都繼續） */
-var TOTAL_STEPS = SCREEN_Q + SCENARIO.length + 1 + (TOTAL_Q - SCREEN_Q);
+var TOTAL_STEPS = SCREEN_Q + SCENARIO.length + 1 + (REQUIRED_Q - SCREEN_Q);
 
 var uuid = (function(){
   if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -1240,6 +1248,7 @@ function addMedia(body, item){
 }
 function setComposer(enabled, placeholder){
   input.readOnly = false; /* 非情境階段一律可編輯（文字開放題靠這行恢復打字） */
+  input.rows = 1; input.removeAttribute("maxlength");
   input.disabled = !enabled; input.placeholder = placeholder || "";
   sendBtn.disabled = !enabled || !input.value.trim();
 }
@@ -2166,12 +2175,14 @@ function showPlans(){
 
 /* ---------- 4. 逐題作答（捲回原題即可修改答案） ---------- */
 function answeredCount(){
-  return Object.keys(answers).length;
+  return flat.filter(function(item, i){
+    return item.q.required && answers[i] != null && answers[i] !== "";
+  }).length;
 }
 function missingIndices(){
   var miss = [];
   flat.forEach(function(item, i){
-    if (answers[i] == null || answers[i] === "") miss.push(i);
+    if (item.q.required && (answers[i] == null || answers[i] === "")) miss.push(i);
   });
   return miss;
 }
@@ -2206,7 +2217,7 @@ function showQuestion(){
     : SCREEN_Q + SCENARIO.length + 1 + (answeredCount() - SCREEN_Q);
   progress(doneSteps,
     (fillingMissing ? "補答中 · " : "整體進度 · ") +
-    "已完成 " + answeredCount() + " / " + TOTAL_Q + " 題");
+    "已完成 " + answeredCount() + " / " + REQUIRED_Q + " 題");
 
   var firstOfSection = qIndex === 0 || flat[qIndex - 1].si !== item.si;
   if (firstOfSection){
@@ -2244,7 +2255,9 @@ function showQuestion(){
     body.appendChild(opts);
   } else { /* text：用底部輸入框作答 */
     input.value = answers[qIndex] || "";
-    setComposer(true, q.required ? "輸入您的回答後按 ↑ 送出" : "輸入您的回答，或直接按 ↑ 跳過");
+    setComposer(true, q.required ? "輸入您的回答後按 ↑ 送出" : "輸入建議或回饋後按 ↑ 送出，或直接按 ↑ 跳過（選填）");
+    input.rows = 3; /* 多行輸入；Shift+Enter 換行，Enter 送出 */
+    if (q.maxLength) input.maxLength = q.maxLength;
     sendBtn.disabled = q.required && !input.value.trim();
     input.focus({ preventScroll: true });
   }
@@ -2309,8 +2322,8 @@ function showSubmit(){
 function renderSubmit(body){
   while (body.firstChild) body.removeChild(body.firstChild);
   var miss = missingIndices();
-  progress(Math.round(TOTAL_STEPS * answeredCount() / TOTAL_Q),
-    "已完成 " + answeredCount() + " / " + TOTAL_Q + " 題");
+  progress(Math.round(TOTAL_STEPS * answeredCount() / REQUIRED_Q),
+    "已完成 " + answeredCount() + " / " + REQUIRED_Q + " 題");
   setComposer(false, miss.length ? "尚有題目未作答，請先補答" : "請確認後送出");
   var opts = el("div","options");
   var hint = el("div","hint","送出失敗，請確認網路連線後再試一次。您的答案還保留在這一頁，不會遺失。");
@@ -2331,7 +2344,7 @@ function renderSubmit(body){
     opts.appendChild(blocked);
   } else {
     body.appendChild(el("p", null,
-      "您已完成全部 " + TOTAL_Q + " 題，感謝您的填答！" +
+      "您已完成全部 " + REQUIRED_Q + " 題，感謝您的填答！" +
       "送出前可捲回任一題點選其他選項修改答案。" +
       "送出後，答案會彙整到研究者的 Google 表單。"));
     var p = el("p"); p.appendChild(document.createTextNode("您的匿名參與者代碼："));
@@ -2358,8 +2371,11 @@ function doSubmit(btn, hint, body){
   var params = new URLSearchParams();
   params.append("entry." + CONFIG.consentEntry, "我同意參與本研究");
   flat.forEach(function(item, i){
-    if (answers[i] != null && answers[i] !== "")
-      params.append("entry." + item.q.entry, answers[i]);
+    var val = answers[i];
+    if (item.q.type === "text" && val != null)
+      val = String(val).trim().slice(0, item.q.maxLength || 2000);
+    if (val != null && val !== "")
+      params.append("entry." + item.q.entry, val);
   });
   params.append("entry." + CONFIG.uuidEntry, uuid);
   if (chosenPlan) params.append("entry." + CONFIG.planEntry, chosenPlan);
@@ -2408,7 +2424,7 @@ function doSubmit(btn, hint, body){
 sendBtn.onclick = function(){
   if (stage === "scenario") sendScenario();
   else if (stage === "text"){
-    var v = input.value.trim();
+    var v = input.value.trim().slice(0, flat[qIndex].q.maxLength || 2000);
     if (!v && flat[qIndex].q.required) return;
     input.value = "";
     answer(v, v || "（跳過）", null);
